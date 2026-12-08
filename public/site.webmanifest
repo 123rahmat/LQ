@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "Linqore",
   "short_name": "Linqore",
   "description": "Product design, embedded systems and custom PCB design from Islamabad.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0f2249",
   "theme_color": "#0f2249",

@@ -1,0 +1,5 @@
+# Cloudflare Pages project settings, used by `npx wrangler pages deploy`
+# and by Git-connected builds. The website itself lives in ./public.
+name = "linqore"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-01"
