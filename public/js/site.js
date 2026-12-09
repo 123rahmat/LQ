@@ -37,7 +37,7 @@ projs.forEach(function(p){$$('.tog button',p).forEach(function(b){b.addEventList
 /* only animate while the portfolio is on screen and the tab is visible */
 var showing3=false,pfVisible=true,pf=document.getElementById('portfolio');
 if(pf&&'IntersectionObserver' in window){pfVisible=false;new IntersectionObserver(function(es){pfVisible=es[0].isIntersecting}).observe(pf)}
-if(!reduce)setInterval(function(){if(document.hidden||!pfVisible)return;showing3=!showing3;projs.forEach(function(p){if(!p.dataset.lock)setV(p,showing3?'3':'2')})},2000);
+if(!reduce)setInterval(function(){if(document.hidden||!pfVisible)return;showing3=!showing3;projs.forEach(function(p){if(!p.dataset.lock&&p.querySelector('.tog'))setV(p,showing3?'3':'2')})},2000);
 /* modal */
 var modal=$('#modal'),mbody=$('#mbody'),last=null;
 function openD(id,push){var t=document.getElementById('t-'+id);if(!t)return false;if(!modal.classList.contains('open'))last=document.activeElement;mbody.innerHTML='';mbody.appendChild(t.content.cloneNode(true));$$('video',mbody).forEach(function(v){if(reduce){v.removeAttribute('autoplay');v.pause()}});$$('img[data-ref]',mbody).forEach(function(im){var s=$('img[data-k="'+im.dataset.ref+'"]');if(s)im.src=s.src});modal.classList.add('open');document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';$('#modal .mscroll').scrollTop=0;$('#modal .mclose').focus();if(push!==false)history.replaceState(null,'','#'+id);return true}

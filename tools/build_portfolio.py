@@ -46,7 +46,7 @@ groups = """  <div class="pgroup rv-in" id="pf-product"><h2>Product design</h2><
   <div class="pgrid">
 %s""" % (''.join(prod), ''.join(pcb))
 s = s[:g0] + groups + s[g1:]
-head = """  <div class="head rv-in"><div class="eyebrow">Portfolio</div><h1>Products and boards we have designed.</h1><p>Every project below is our own design work, shown through original CAD renders, PCB layouts and 3D board views. Each card switches between two views on its own; tap a view to hold it, or open any card for the design highlights.</p></div>
+head = """  <div class="head rv-in"><div class="eyebrow">Portfolio</div><h1>Products and boards we have designed.</h1><p>Every project below is our own design work, shown through original CAD renders, PCB layouts and 3D board views. Where a project has an inside or exploded view, its card switches between the two on its own; open any card for the design highlights and more views.</p></div>
   <nav class="pjump rv-in" aria-label="Portfolio sections"><a href="#pf-product">Product design (%d)</a><a href="#pf-pcb">PCB design (%d)</a></nav>
 """ % (len(prod), len(pcb))
 s = cut(s, '  <!-- PF:HEAD -->', '<!-- /PF:HEAD -->\n', keep_end=False)
