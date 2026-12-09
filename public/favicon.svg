@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Linqore">
   <style>
-    .s{stroke:#ffffff}.f{fill:#ffffff}.d{fill:#cfe8ff}
-    @media (prefers-color-scheme: light){.s{stroke:#0f2249}.f{fill:#0f2249}.d{fill:#1e90ff}}
+    .s{stroke:#ffffff}.f{fill:#ffffff}.d{fill:#ffffff}
   </style>
   <rect class="s" x="20.5" y="20.5" width="23" height="23" rx="6.5" fill="none" stroke-width="6.5" transform="rotate(45 32 32)"/>
   <circle class="f" cx="32" cy="32" r="5.6"/>
