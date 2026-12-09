@@ -119,7 +119,7 @@ function openBook(){
     '<div class="r2"><div class="fld"><label for="bk-d">Preferred date *</label><input id="bk-d" type="date" min="'+iso+'"></div>'+
     '<div class="fld"><label for="bk-t">Preferred time (your local time) *</label><input id="bk-t" type="time" step="900"></div></div>'+
     '<p class="bk-tz">Date and time are in your local time zone'+(TZ?' ('+esc(TZ.replace(/_/g,' '))+')':'')+'.</p>'+'<p class="bk-pk" id="bk-pk" hidden></p>'+
-    '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Prototype build</option><option>Review of an existing design</option></select></div>'+
+    '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Building the product</option><option>Review of an existing design</option></select></div>'+
     '<div class="fld"><label for="bk-a">Another time that suits you</label><input id="bk-a" placeholder="e.g. Thursday after 2 pm"></div></div>'+
     '<div class="fld"><label for="bk-m">What would you like to discuss?</label><textarea id="bk-m" rows="3" placeholder="A few lines about your product or question"></textarea></div>'+
     '<div class="fbtns one"><button class="btn" type="submit" data-v="mail">Request call by email</button></div>'+
