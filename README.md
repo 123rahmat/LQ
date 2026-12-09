@@ -11,6 +11,7 @@ There is no build step: everything that gets published is in the `public/` folde
 | `public/assets/js/gsap-3.12.5.min.js` | Animation library (GSAP), served from your own site |
 | `public/assets/fonts/` | Self-hosted fonts: Sora, Plus Jakarta Sans, JetBrains Mono (SIL Open Font License) |
 | `public/assets/img/` | Logo and portfolio images |
+| `public/privacy.html` | Privacy notice (served at `/privacy`) |
 | `public/404.html` | Branded "page not found" page (Cloudflare uses it automatically) |
 | `public/_headers` | Security headers (including a Content Security Policy) and caching rules |
 | `public/favicon.svg`, `apple-touch-icon.png`, `icon-512.png`, `site.webmanifest` | Browser and phone icons |
@@ -36,7 +37,7 @@ npx wrangler pages deploy
 
 ## Using your own domain (for example linqore.com)
 1. In the Pages project, open **Custom domains → Set up a custom domain** and follow the steps.
-2. Find and replace `https://linqore.pages.dev` with your domain in `public/index.html`, `public/robots.txt` and `public/sitemap.xml`, then deploy again.
+2. Find and replace `https://linqore.pages.dev` with your domain in `public/index.html`, `public/privacy.html`, `public/robots.txt` and `public/sitemap.xml`, then deploy again.
 3. Optional: in Cloudflare, add a redirect from `www` to the main domain (or the other way round) so there is only one address.
 
 ## Editing notes

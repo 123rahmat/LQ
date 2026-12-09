@@ -65,6 +65,8 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function refNo(){var d=new Date();return 'LQ-'+String(d.getFullYear()).slice(2)+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'-'+Math.floor(1000+Math.random()*9000)}
 var TZ=(function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})();
 function nowIn(tz){try{return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tz})}catch(e){return ''}}
+/* live Islamabad time in the contact panel */
+(function(){var el=document.getElementById('pktnow');if(!el)return;function tick(){var t=nowIn('Asia/Karachi');if(t)el.textContent=t+' in Islamabad right now (PKT, UTC+5)'}tick();setInterval(tick,30000)})();
 function build(F,ref){
  var rows=[['Name',F.n.value],['Contact',F.e.value],['City / Country',F.c.value],['Service',F.s.value],['Stage',F.st.value],['Budget',F.b.value]].filter(function(r){return String(r[1]).trim()});
  var wa='*Linqore project enquiry*\nRef: '+ref+'\n\n'+rows.map(function(r){return '*'+r[0]+':* '+r[1]}).join('\n')+'\n\n*Project details:*\n'+F.m.value.trim();
@@ -89,7 +91,7 @@ form.addEventListener('submit',function(e){e.preventDefault();var good=true;
 });
 
 /* service buttons pre-select the matching service in the form */
-var svcMap={product:'Product design and development',embedded:'Embedded systems solutions',pcb:'PCB design and electronics'},lastSvc=null;
+var svcMap={product:'Product design and development',embedded:'Embedded systems and firmware',pcb:'PCB design and electronics'},lastSvc=null;
 document.addEventListener('click',function(e){var o=e.target.closest('[data-open]');if(o&&svcMap[o.dataset.open])lastSvc=svcMap[o.dataset.open];
  if(e.target.closest('[data-close]')&&lastSvc){form.elements.s.value=lastSvc}});
 
@@ -118,7 +120,7 @@ function openBook(){
     '<div class="r2"><div class="fld"><label for="bk-d">Preferred date *</label><input id="bk-d" type="date" min="'+iso+'"></div>'+
     '<div class="fld"><label for="bk-t">Preferred time (your local time) *</label><input id="bk-t" type="time" step="900"></div></div>'+
     '<p class="bk-tz">Date and time are in your local time zone'+(TZ?' ('+esc(TZ.replace(/_/g,' '))+')':'')+'.</p>'+'<p class="bk-pk" id="bk-pk" hidden></p>'+
-    '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems solutions</option><option>PCB design and electronics</option><option>Review of an existing design</option></select></div>'+
+    '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Review of an existing design</option></select></div>'+
     '<div class="fld"><label for="bk-a">Another time that suits you</label><input id="bk-a" placeholder="e.g. Thursday after 2 pm"></div></div>'+
     '<div class="fld"><label for="bk-m">What would you like to discuss?</label><textarea id="bk-m" rows="3" placeholder="A few lines about your product or question"></textarea></div>'+
     '<div class="fbtns one"><button class="btn" type="submit" data-v="mail">Request call by email</button></div>'+
