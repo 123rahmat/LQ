@@ -75,6 +75,29 @@
 .buildcta{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:18px 26px;flex-wrap:wrap;padding:22px 26px;border-radius:20px;border:1px solid rgba(18,200,255,.25);background:linear-gradient(120deg,rgba(18,200,255,.1),rgba(30,144,255,.04))}
 .buildcta p{margin:0;color:var(--soft);max-width:640px}
 @media(max-width:600px){.buildcta{padding:20px}.buildcta .btn{width:100%;justify-content:center}}
+.prin-head p{color:var(--soft);margin:10px 0 0;max-width:640px}
+.rtrack{display:flex;align-items:center;gap:16px;margin-top:30px}
+.rt-end{flex:none;font:600 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);padding:6px 12px;border-radius:999px;border:1px solid rgba(18,200,255,.35);background:rgba(18,200,255,.08)}
+.rtrack ol{flex:1;list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;position:relative}
+.rtrack ol::before{content:"";position:absolute;left:6px;right:6px;top:6px;height:2px;background:linear-gradient(90deg,rgba(18,200,255,.25),var(--cyan),var(--blue))}
+.rtrack li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font:600 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.rtrack li i{width:14px;height:14px;border-radius:50%;background:var(--void);border:2px solid var(--cyan);box-shadow:0 0 10px rgba(18,200,255,.6)}
+.rules{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rule{padding:22px;display:flex;flex-direction:column}
+.rtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.rnum{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 13px var(--mono);color:var(--void);background:linear-gradient(135deg,var(--cyan),var(--blue));box-shadow:0 0 18px rgba(18,200,255,.35)}
+.rstage{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+.rule b{display:block;font-family:var(--disp);font-size:17px;line-height:1.35;color:#e0f2fe;margin-bottom:8px}
+.rule p{font-size:14px;color:var(--soft);margin:0 0 16px}
+.rchk{margin-top:auto;display:flex;gap:10px;align-items:center;padding-top:14px;border-top:1px solid rgba(32,55,99,.8);font-size:14px;color:#fff;font-weight:600}
+.rchk svg{flex:none;width:24px;height:24px;padding:4px;border-radius:8px;color:#4ade80;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)}
+.rchk small{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600}
+@media(max-width:1100px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.rtrack li{font-size:10px;letter-spacing:.02em}.rt-end{display:none}}
+@media(max-width:600px){.rtrack{display:none}
+.rules{grid-template-columns:1fr;gap:16px}
+.rule{position:relative}
+.rule:not(:last-child)::after{content:"";position:absolute;left:41px;bottom:-17px;width:2px;height:16px;background:linear-gradient(180deg,var(--cyan),var(--blue))}}
 </style>
 </head>
 <body>
@@ -336,13 +359,16 @@
     </dl>
    </aside>
   </div>
-  <div class="prin-head rv-in"><div class="eyebrow">The Linqore rules</div><h3>Four rules every layer must pass.</h3></div>
-  <div class="vals">
-   <div class="glass hov val rv-in"><div class="mono">Rule 01</div><b>“Design the box around the board, and the board around the box.”</b><p>Mechanical and electronic design are drawn side by side, so nothing has to be squeezed in at the end.</p></div>
-   <div class="glass hov val rv-in"><div class="mono">Rule 02</div><b>“Firmware should know its hardware by name.”</b><p>Pin maps, timing and power states are documented with the code, so the board and its software never disagree.</p></div>
-   <div class="glass hov val rv-in"><div class="mono">Rule 03</div><b>“Nothing leaves our desk unreviewed.”</b><p>Interference checks, code review and ERC/DRC happen before every handover, not after a problem appears.</p></div>
-   <div class="glass hov val rv-in"><div class="mono">Rule 04</div><b>“Every file you need, listed before we start.”</b><p>The handover package is agreed in writing on day one, so the finish line is clear from the beginning.</p></div>
-  </div>
+  <div class="prin-head rv-in"><div class="eyebrow">The Linqore rules</div><h3>Six rules that carry every project from start to finish.</h3><p>Every stage ends with a checkpoint you approve, so you always know where your project stands and what comes next.</p></div>
+  <div class="rtrack rv-in" aria-hidden="true"><span class="rt-end">Start</span><ol><li><i></i>Discover</li><li><i></i>Agree</li><li><i></i>Design</li><li><i></i>Review</li><li><i></i>Build</li><li><i></i>Hand over</li></ol><span class="rt-end">Finish</span></div>
+  <ol class="rules">
+   <li class="glass hov rule rv-in"><div class="rtop"><span class="rnum">01</span><span class="rstage">Rule 01 · Discover</span></div><b>“Your goal comes first. The parts come later.”</b><p>Before anything is drawn, we learn what your product must do, who will use it, where it will work and what must never fail. Every requirement is written down and confirmed with you.</p><div class="rchk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Checkpoint</small>Requirements you approve</span></div></li>
+   <li class="glass hov rule rv-in"><div class="rtop"><span class="rnum">02</span><span class="rstage">Rule 02 · Agree</span></div><b>“No surprises: everything agreed in writing before we start.”</b><p>Deliverables, milestones, timeline, cost and the complete handover file list are fixed on day one. You know exactly what you will receive, and when.</p><div class="rchk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Checkpoint</small>Scope, timeline and quote agreed</span></div></li>
+   <li class="glass hov rule rv-in"><div class="rtop"><span class="rnum">03</span><span class="rstage">Rule 03 · Design</span></div><b>“Every layer designed for the others, never in isolation.”</b><p>The enclosure is shaped around the board, the board around the enclosure and the firmware around both, so nothing has to be forced together at the end.</p><div class="rchk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Checkpoint</small>Design review with you</span></div></li>
+   <li class="glass hov rule rv-in"><div class="rtop"><span class="rnum">04</span><span class="rstage">Rule 04 · Review</span></div><b>“Nothing reaches you unchecked.”</b><p>Interference checks, ERC/DRC and code review happen at every stage. You see the progress, ask questions and approve before anything moves forward.</p><div class="rchk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Checkpoint</small>Your approval at each milestone</span></div></li>
+   <li class="glass hov rule rv-in"><div class="rtop"><span class="rnum">05</span><span class="rstage">Rule 05 · Build</span></div><b>“What we build matches what you approved.”</b><p>When a prototype is in scope, we 3D-print the parts, assemble the boards and load the firmware, then check the build against the agreed design before delivery.</p><div class="rchk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Checkpoint</small>Working prototype delivered</span></div></li>
+   <li class="glass hov rule rv-in"><div class="rtop"><span class="rnum">06</span><span class="rstage">Rule 06 · Hand over</span></div><b>“Your design, your files, and our support after delivery.”</b><p>You receive every native CAD model, schematic, PCB layout, fabrication file and line of firmware source. Your product is yours, and we stay available for questions and support.</p><div class="rchk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small>Checkpoint</small>Complete files in your hands</span></div></li>
+  </ol>
  </div>
 </section>
 
