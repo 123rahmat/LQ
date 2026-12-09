@@ -26,9 +26,9 @@ The site deploys as a **Cloudflare Worker with static assets** (configured in `w
 1. Log in at https://dash.cloudflare.com and open **Workers & Pages → Create → Import a repository**.
 2. Choose this repository and the branch you want live.
 3. Leave the **build command** empty. The **deploy command** is `npx wrangler deploy` (the default).
-4. The Worker name must match `name` in `wrangler.toml` (currently `linqore`). If you named the Worker differently, change `name` in `wrangler.toml` to match.
+4. The Worker name must match `name` in `wrangler.toml` (currently `lq`). If you named the Worker differently, change `name` in `wrangler.toml` to match.
 
-Your site is then live at `https://linqore.<your-account>.workers.dev`, or at your own domain once you add one.
+Your site is then live at `https://lq.schoolsstudents.workers.dev`, or at your own domain once you add one.
 
 ### Command line
 ```bash
@@ -37,7 +37,7 @@ npx wrangler deploy
 
 ## Using your own domain (for example linqore.com)
 1. In the Worker, open **Settings → Domains & Routes → Add → Custom domain** and follow the steps.
-2. Find and replace `https://linqore.pages.dev` with your domain in `public/index.html`, `public/privacy.html`, `public/robots.txt` and `public/sitemap.xml`, then deploy again.
+2. Find and replace `https://lq.schoolsstudents.workers.dev` with your domain in `public/index.html`, `public/privacy.html`, `public/robots.txt` and `public/sitemap.xml`, then deploy again.
 3. Optional: in Cloudflare, add a redirect from `www` to the main domain (or the other way round) so there is only one address.
 
 ## Editing notes

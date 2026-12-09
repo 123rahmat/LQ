@@ -1,7 +1,7 @@
 # Cloudflare Workers static site. Deploy with `npx wrangler deploy`
 # (this is what Cloudflare's Git builds run). The website lives in ./public.
 # "name" must match the name of the Worker in your Cloudflare dashboard.
-name = "linqore"
+name = "lq"
 compatibility_date = "2026-12-01"
 
 [assets]

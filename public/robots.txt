@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://linqore.pages.dev/sitemap.xml
+Sitemap: https://lq.schoolsstudents.workers.dev/sitemap.xml
