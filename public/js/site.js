@@ -93,7 +93,8 @@ form.addEventListener('submit',function(e){e.preventDefault();var good=true;
 /* service buttons pre-select the matching service in the form */
 var svcMap={product:'Product design and development',embedded:'Embedded systems and firmware',pcb:'PCB design and electronics'},lastSvc=null;
 document.addEventListener('click',function(e){var o=e.target.closest('[data-open]');if(o&&svcMap[o.dataset.open])lastSvc=svcMap[o.dataset.open];
- if(e.target.closest('[data-close]')&&lastSvc){form.elements.s.value=lastSvc}});
+ if(e.target.closest('[data-close]')&&lastSvc){form.elements.s.value=lastSvc}
+ var sv=e.target.closest('[data-svc]');if(sv)form.elements.s.value=sv.dataset.svc});
 
 /* floating WhatsApp */
 var fab=$('#wafab'),wbtn=$('#wabtn'),wgo=$('#wago'),topic='a new product idea';
@@ -120,7 +121,7 @@ function openBook(){
     '<div class="r2"><div class="fld"><label for="bk-d">Preferred date *</label><input id="bk-d" type="date" min="'+iso+'"></div>'+
     '<div class="fld"><label for="bk-t">Preferred time (your local time) *</label><input id="bk-t" type="time" step="900"></div></div>'+
     '<p class="bk-tz">Date and time are in your local time zone'+(TZ?' ('+esc(TZ.replace(/_/g,' '))+')':'')+'.</p>'+'<p class="bk-pk" id="bk-pk" hidden></p>'+
-    '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Review of an existing design</option></select></div>'+
+    '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Prototype build</option><option>Review of an existing design</option></select></div>'+
     '<div class="fld"><label for="bk-a">Another time that suits you</label><input id="bk-a" placeholder="e.g. Thursday after 2 pm"></div></div>'+
     '<div class="fld"><label for="bk-m">What would you like to discuss?</label><textarea id="bk-m" rows="3" placeholder="A few lines about your product or question"></textarea></div>'+
     '<div class="fbtns one"><button class="btn" type="submit" data-v="mail">Request call by email</button></div>'+
