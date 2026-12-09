@@ -56,3 +56,13 @@ This applies `_headers` and the 404 page exactly as Cloudflare does.
 - Add the site in **Google Search Console** and submit `sitemap.xml`.
 - Create a free **Google Business Profile** for Linqore in Islamabad.
 - Test the share preview: paste your link into a WhatsApp chat to yourself.
+
+## Portfolio page
+
+`public/portfolio.html` is generated from `public/index.html`, so the project cards and pop-ups are only ever edited in one place. After changing anything in `index.html`, run:
+
+```bash
+python3 tools/build_portfolio.py
+```
+
+The home page shows the first four project cards (two product designs, then two PCB boards). The portfolio page shows every card, grouped into Product design and PCB design.
