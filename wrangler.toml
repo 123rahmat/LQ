@@ -1,5 +1,12 @@
-# Cloudflare Pages project settings, used by `npx wrangler pages deploy`
-# and by Git-connected builds. The website itself lives in ./public.
+# Cloudflare Workers static site. Deploy with `npx wrangler deploy`
+# (this is what Cloudflare's Git builds run). The website lives in ./public.
+# "name" must match the name of the Worker in your Cloudflare dashboard.
 name = "linqore"
-pages_build_output_dir = "./public"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+# Show public/404.html for unknown addresses, with a real 404 status
+not_found_handling = "404-page"
+# Serve /privacy from privacy.html
+html_handling = "auto-trailing-slash"
