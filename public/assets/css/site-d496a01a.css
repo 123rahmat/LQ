@@ -504,3 +504,17 @@ border-radius:14px;border:1px solid rgba(190,215,255,.14);box-shadow:0 18px 34px
 
 .tile.over .media.photo::after{height:34%}
 .tile .media.photo>img{z-index:2}
+
+/* closing call: one glass panel, no oversized quote mark */
+.quote{padding:96px 0!important}
+.quote .wrap{position:relative;max-width:980px;padding:64px 48px 58px;border-radius:30px;text-align:center;
+background:linear-gradient(160deg,rgba(70,110,175,.32),rgba(36,60,98,.55));border:1px solid rgba(160,205,255,.18);
+box-shadow:0 40px 90px -40px rgba(4,10,24,.8),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;isolation:isolate}
+.quote .wrap::before{content:"";position:absolute;left:50%;top:-40%;width:70%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+background:radial-gradient(closest-side,rgba(40,170,255,.28),transparent);z-index:-1;pointer-events:none}
+.quote .qm{display:none}
+.quote .eyebrow{display:inline-flex;margin:0 auto 22px}
+.quote blockquote{font-size:clamp(28px,3.4vw,44px);line-height:1.14;letter-spacing:-.025em;max-width:880px;margin:0 auto}
+.quote blockquote span{display:block}
+.quote .cta{margin-top:36px}
+@media(max-width:700px){.quote{padding:64px 0!important}.quote .wrap{padding:44px 22px 40px;border-radius:22px;margin:0 16px;width:auto}}
