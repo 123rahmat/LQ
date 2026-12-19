@@ -305,3 +305,10 @@ var p=location.pathname.replace(/\.html$/,'').replace(/\/index$/,'/');if(p!=='/'
 var map={services:'/services',product:'/services#product',embedded:'/services#embedded',pcb:'/services#pcb',build:'/services#build',solutions:'/services#solutions',process:'/process',faq:'/process#faq',about:'/about',contact:'/contact',portfolio:'/services'};
 location.replace(map[h]||'/services#'+h)})();
 
+
+/* services side menu: shows once past the page top, highlights the service in view */
+(function(){var r=document.querySelector('.srail');if(!r)return;var ls=[].slice.call(r.querySelectorAll('a')),hero=document.querySelector('.phero'),last=document.getElementById('pcb');
+function upd(){var h=innerHeight,show=hero.getBoundingClientRect().bottom<h*.35&&last.getBoundingClientRect().bottom>h*.3,cur=null;
+r.classList.toggle('show',show);ls.forEach(function(a){var s=document.getElementById(a.dataset.rail);if(s&&s.getBoundingClientRect().top<h*.45)cur=a});
+ls.forEach(function(a){a.classList.toggle('on',a===cur);if(a===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(function(){t=0;upd()})},{passive:true});addEventListener('resize',upd);upd();})();

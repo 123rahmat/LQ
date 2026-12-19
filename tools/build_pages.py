@@ -303,6 +303,10 @@ home_steps = section('howwework', 'How we work', 'Six steps. You approve each on
 # 4 our work: four projects (the speaker is already in the build section)
 home_work = section('portfolio', 'Our work', 'Products and boards we have designed.',
                     [wcard(byk[k]) for k in ('aquarium-water-tester', 'wearable-band', 'dongle', 'esp32-development')], 4)
+home_work = home_work[:home_work.rindex(' </div>\n</section>')] + (
+    '  <div class="more rv-in"><a class="btn-ghost" href="/services#product">Explore all our work'
+    '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>\n'
+    ) + ' </div>\n</section>\n'
 
 # 5 who we are: how we engage
 WHOI = ['<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
@@ -363,7 +367,13 @@ svc_build = ('<section class="sec" id="build">\n <div class="wrap">\n  <div clas
 sh = re.search(r'<div class="head rv-in">.*?</div>(?=\s*<div class="sols">)', sec['SOLUTIONS'], re.S).group(0)
 svc_sol = ('<section class="sec" id="solutions">\n <div class="wrap">\n  %s\n  <div class="tiles t4">\n%s  </div>\n </div>\n</section>\n') % (
     sh, ''.join(sol_tiles(sec['SOLUTIONS'])))
-services = (phero('services', 'Services', 'Services', 'Three engineering services. One working product.',
+SRAIL_I = ('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+           '<rect x="7" y="7" width="10" height="10" rx="1.6"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+           '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="16" cy="8" r="1.6"/><path d="M9.6 8h4.8M8 9.6V14l2 2h4.4M16 9.6v4.8"/>')
+srail = '<nav class="srail" aria-label="Jump to a service">' + ''.join(
+    '<a href="#%s" data-rail="%s"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg></i><span>%s</span></a>' % (k, k, SRAIL_I[n], t)
+    for n, (k, t) in enumerate((('product', 'Product<em> design</em>'), ('embedded', 'Embedded<em> systems</em>'), ('pcb', 'PCB<em> design</em>'))))+ '</nav>\n'
+services = srail + (phero('services', 'Services', 'Services', 'Three engineering services. One working product.',
                   'Product design, embedded systems and PCB design, engineered together by one team around your product’s core purpose, then built into a product you can hold, test and show.', jump)
             + ''.join(parts) + svc_build + svc_sol + QUOTE)
 out.append(page('services', services, 'Services | Linqore',
