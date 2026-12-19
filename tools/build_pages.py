@@ -4,7 +4,7 @@
 src/site.html is the single source: one long page that holds every section,
 the header, footer, pop-ups and styles. This script cuts it into pages:
 
-  /            index.html      hero, services, building, featured work, how we work
+  /            index.html      hero, what we do, how we build, how we work, our work, who we are
   /services    services.html   each service in full, building, what we build, toolkit
   /process     process.html    the six steps and the FAQ
   /portfolio   portfolio.html  every project, grouped
@@ -165,8 +165,27 @@ pf = sec['PORTFOLIO']
 g0 = pf.index('  <div class="pgrid clip" id="pgrid">\n')
 g1 = pf.index('  <!-- PF:MORE -->', g0)
 toolkit = pf[pf.index('  <div class="toolhead'):pf.rindex(' </div>\n</section>')]
-pf_home = (pf[:g0].replace('  <!-- PF:HEAD -->\n', '').replace('  <!-- /PF:HEAD -->\n', '')
-           + '  <div class="pgrid" id="pgrid">\n' + ''.join(cards[:4]) + '  </div>\n </div>\n</section>\n')
+# home: four clean picture cards (picture, field, name); the speaker is already in the build section
+def wcard(a):
+    key = re.search(r'data-open="([a-z0-9-]+)"', a).group(1)
+    img = re.search(r'<img [^>]*class="v2"[^>]*>', a).group(0).replace(' class="v2"', '')
+    cat = re.search(r'<div class="cat">(.*?)</div>', a).group(1).replace(' & ', ' &amp; ')
+    name = re.search(r'<h3>(.*?)</h3>', a).group(1)
+    return ('   <article class="glass hov wcard rv-in" data-open="%s" tabindex="0">\n'
+            '    <div class="ph">%s<span class="xp" aria-hidden="true">View project%s</span></div>\n'
+            '    <div class="bd"><span class="k">%s</span><h3>%s</h3></div>\n   </article>\n') % (key, img, ARROW, cat, name)
+byk = {re.search(r'data-open="([a-z0-9-]+)"', a).group(1): a for a in cards}
+feat = [byk[k] for k in ('aquarium-water-tester', 'wearable-band', 'esp32-development', 'battery-motor-control')]
+pfhead = pf[:g0].replace('  <!-- PF:HEAD -->\n', '').replace('  <!-- /PF:HEAD -->\n', '')
+pfhead = re.sub(r'(<h2>A few of the products and boards we have designed\.</h2>)<p>.*?</p>', r'\1', pfhead, flags=re.S)
+pf_home = pfhead + '  <div class="wcards">\n' + ''.join(wcard(a) for a in feat) + '  </div>\n </div>\n</section>\n'
+
+# home: hero without the points and the layer strip (the services section shows both)
+hero_home = re.sub(r'\s*<ul class="pts">.*?</ul>', '', sec['HERO'], count=1, flags=re.S)
+hero_home = re.sub(r'\s*<div class="wrap">\s*<ol class="hpath".*?</ol>\s*</div>', '', hero_home, count=1, flags=re.S)
+# home: build section without the repeated tag lines and closing banner (the page ends with one call to action)
+build_home = re.sub(r'<small>[^<]*</small>(</div>)', r'\1', sec['BUILD'])
+build_home = re.sub(r'\s*<div class="buildcta rv-in">.*?</div>(?=\n </div>\n</section>)', '', build_home, count=1, flags=re.S)
 
 svc_home = sec['SERVICES']
 # home: clean picture cards (art, layer and name); the details live on /services
@@ -188,7 +207,18 @@ preview = ('<section class="sec" id="howwework">\n <div class="wrap">\n  <div cl
            '  <ol class="pstrip">\n%s  </ol>\n  <p class="secmore rv-in"><a class="btn-ghost" href="/process">See every step and the FAQ %s</a></p>\n </div>\n</section>\n') % (
     plead.group(1), plead.group(2), ''.join('   <li class="rv-in"><span class="n">%s</span><b>%s</b><small>%s</small></li>\n' % s_ for s_ in steps), ARROW)
 
-home = sec['HERO'] + sec['TRUST'] + svc_home + sec['BUILD'] + pf_home + preview + QUOTE
+# home tells one story, each part once: what we do, how we build, how we work, our work, who we are
+svc_home = svc_home.replace('<div class="eyebrow">Our services</div>', '<div class="eyebrow">What we do</div>', 1)
+build_home = re.sub(r'<div class="eyebrow">Designed and built .*?</div>', '<div class="eyebrow">How we build</div>', build_home, count=1)
+pf_home = pf_home.replace('<div class="eyebrow">Featured work</div>', '<div class="eyebrow">Our work</div>', 1)
+tcards = re.findall(r'<div class="tcard">.*?</div></div>', sec['TRUST'])
+story = re.search(r'<div class="story"[^>]*>\s*<p>(.*?)</p>', sec['ABOUT'], re.S).group(1)
+who = ('<section class="sec" id="who">\n <div class="wrap">\n'
+       '  <div class="head split rv-in"><div class="eyebrow">Who we are</div><h2>Engineers in Islamabad who think in layers.</h2><p>%s</p></div>\n'
+       '  <div class="whogrid">\n%s\n  </div>\n'
+       '  <p class="secmore rv-in"><a class="btn-ghost" href="/about">More about the studio %s</a></p>\n </div>\n</section>\n') % (
+    story, '\n'.join('   ' + t.replace('class="tcard"', 'class="tcard rv-in"', 1) for t in tcards), ARROW)
+home = hero_home + svc_home + build_home + preview + pf_home + who + QUOTE
 out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Custom PCB Design',
             'Product design, embedded firmware and custom PCB design, then we build the working product: 3D-printed parts, assembled boards and the complete device, shipped worldwide from Islamabad.',
             ld=[LD_ORG], gsap=True)]
