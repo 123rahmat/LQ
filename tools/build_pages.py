@@ -107,6 +107,9 @@ def phero(key, crumb, eyebrow, h1, lead, extra=''):
 def page(key, content, title_og, desc, ld=None, crumb=None, gsap=False):
     ids = set(re.findall(r'\bid="([a-z0-9-]+)"', content))
     content = relink(content, ids)
+    # every section after the hero alternates a lighter and a darker shade; both fade to the base at their edges
+    tone = iter(['tL', 'tD'] * 20)
+    content = re.sub(r'<section class="((?:sec|quote)[^"]*)"', lambda m: '<section class="%s %s"' % (m.group(1), next(tone)), content)
     hd = header
     hd = relink(hd, ids, chrome=True)
     hd = re.sub(r' data-spy="([a-z]+)"', lambda m: ' aria-current="page"' if m.group(1) == key else '', hd)
