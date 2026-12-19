@@ -188,7 +188,7 @@ def sol_tiles(html, media=None):
     out = []
     for i, (svg, name, desc, tags) in enumerate(re.findall(r'<div class="glass hov sol rv-in"><i>(<svg.*?</svg>)</i><b>(.*?)</b><p>(.*?)</p><small>(.*?)</small></div>', html, re.S)):
         m = media[i] if media else svg.replace('<svg ', '<svg class="i" ', 1)
-        mc, ma = framed(m) if media else ('art ico', '')
+        mc, ma, m = cutout(m) if media else ('art ico', '', m)
         out.append(tile(m, ' · '.join(tags.split(' · ')[:2]), name, mcls=mc, mattr=ma, over=first(desc)))
     return out
 def icon(paths, num=''):
@@ -200,6 +200,9 @@ def section(id_, eyebrow, h2, tiles, n, extra=''):
     return ('<section class="sec" id="%s">\n <div class="wrap">\n%s%s  <div class="tiles t%d">\n%s  </div>\n </div>\n</section>\n') % (
         id_, shead(eyebrow, h2), extra, n, ''.join(tiles))
 
+import sys
+sys.path.insert(0, str(BASE / 'tools'))
+from cutout import cut
 from PIL import Image
 def edge(src):
     """Average colour of a picture's border, and whether that border is plain (so the whole picture can sit on it)."""
@@ -210,6 +213,18 @@ def edge(src):
     mean = sum(lum) / len(lum)
     sd = (sum((v - mean) ** 2 for v in lum) / len(lum)) ** .5
     return '#%02x%02x%02x' % tuple(sum(c[i] for c in px) // len(px) for i in range(3)), sd < 22
+def cutout(img_html):
+    """Products on the site's own background: swap each picture for its cut-out (the hover view is dropped if it has none)."""
+    imgs = re.findall(r'<img [^>]*>', img_html)
+    srcs = [re.search(r'src="([^"]+)"', i).group(1) for i in imgs]
+    cuts = [cut(PUB, x) for x in srcs]
+    if not cuts[0]:
+        return '', '', img_html
+    out = ''
+    for i, c in zip(imgs, cuts):
+        if c:
+            out += re.sub(r' (?:width|height)="\d+"', '', i.replace('src="%s"' % re.search(r'src="([^"]+)"', i).group(1), 'src="%s"' % c))
+    return 'art cut', '', out
 def framed(img_html):
     """Media class and style: plain backgrounds show the whole picture on a matching fill."""
     src = re.search(r'src="([^"]+)"', img_html).group(1)
@@ -224,7 +239,7 @@ def wcard(a):
         img += alt.group(0).replace(' class="v3"', ' class="alt"')
     cat = re.search(r'<div class="cat">(.*?)</div>', a).group(1).split(' · ')[-1].replace(' & ', ' &amp; ')
     name = re.search(r'<h3>(.*?)</h3>', a).group(1)
-    mc, ma = framed(img)
+    mc, ma, img = cutout(img)
     return tile(img, cat, name, open_=key, label='View', over='', mcls=mc, mattr=ma)
 byk = {re.search(r'data-open="([a-z0-9-]+)"', a).group(1): a for a in cards}
 def pic(k, alt):
