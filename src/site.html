@@ -566,6 +566,12 @@ background:linear-gradient(180deg,#fff 42%,#9fe3ff 100%);-webkit-background-clip
 .quote blockquote span{display:block;background:none!important;-webkit-background-clip:initial;color:inherit}
 .quote .cta{margin-top:40px}
 @media(max-width:700px){.quote{padding:80px 0!important}.quote .wrap{margin:0 auto!important;padding:0 20px!important}}
+
+/* one colour from top to bottom: the same blue everywhere, sections only a gentle step lighter or deeper */
+section.tL{background:linear-gradient(180deg,transparent 0,rgba(90,135,205,.12) 160px,rgba(90,135,205,.12) calc(100% - 160px),transparent 100%)!important}
+section.tD{background:linear-gradient(180deg,transparent 0,rgba(12,26,52,.16) 160px,rgba(12,26,52,.16) calc(100% - 160px),transparent 100%)!important}
+section.quote.tL,section.quote.tD{background:radial-gradient(ellipse 50% 65% at 50% 50%,rgba(40,150,255,.14),transparent 72%)!important}
+footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!important}
 </style>
 </head>
 <body>
