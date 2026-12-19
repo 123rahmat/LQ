@@ -202,7 +202,6 @@ def section(id_, eyebrow, h2, tiles, n, extra=''):
 
 import sys
 sys.path.insert(0, str(BASE / 'tools'))
-from cutout import cut
 from PIL import Image
 def edge(src):
     """Average colour of a picture's border, and whether that border is plain (so the whole picture can sit on it)."""
@@ -214,19 +213,11 @@ def edge(src):
     sd = (sum((v - mean) ** 2 for v in lum) / len(lum)) ** .5
     return '#%02x%02x%02x' % tuple(sum(c[i] for c in px) // len(px) for i in range(3)), sd < 22
 def cutout(img_html):
-    """Products on the site's own background: swap each picture for its cut-out (the hover view is dropped if it has none)."""
-    imgs = re.findall(r'<img [^>]*>', img_html)
-    srcs = [re.search(r'src="([^"]+)"', i).group(1) for i in imgs]
-    cuts = [cut(PUB, x) for x in srcs]
-    if not cuts[0]:
-        return '', '', img_html
-    out = ''
-    for i, c in zip(imgs, cuts):
-        if c:
-            out += re.sub(r' (?:width|height)="\d+"', '', i.replace('src="%s"' % re.search(r'src="([^"]+)"', i).group(1), 'src="%s"' % c))
-    w, h = Image.open(PUB / cuts[0].lstrip('/')).size   # frame shaped to the product: tall, wide or square
-    shape = ' tall' if w / h < .85 else ' wide' if w / h > 1.5 else ''
-    return 'art cut' + shape, '', out
+    """Products keep their own original picture and background, all shown in the same 16:10 frame
+    (a wider picture sits on its own edge colour, so nothing is cropped)."""
+    src = re.search(r'src="([^"]+)"', img_html).group(1)
+    col, _ = edge(src)
+    return 'art photo', 'style="--bgc:%s"' % col, img_html
 def framed(img_html):
     """Media class and style: plain backgrounds show the whole picture on a matching fill."""
     src = re.search(r'src="([^"]+)"', img_html).group(1)
