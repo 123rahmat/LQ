@@ -5,7 +5,7 @@ src/site.html is the single source: one long page that holds every section,
 the header, footer, pop-ups and styles. This script cuts it into pages:
 
   /            index.html      hero, what we do, how we build, how we work, our work, who we are
-  /services    services.html   each service in full, building, what we build, toolkit
+  /services    services.html   each service, building, what we build
   /process     process.html    the six steps and the FAQ
   /portfolio   portfolio.html  every project, grouped
   /about       about.html      the studio
@@ -105,9 +105,6 @@ def phero(key, crumb, eyebrow, h1, lead, extra=''):
             '  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">%s</span></nav>\n'
             '  <div class="eyebrow">%s</div>\n  <h1>%s</h1>\n  <p class="lead">%s</p>\n%s </div>\n</section>\n') % (crumb, eyebrow, h1, lead, extra)
 
-CTA2 = ('  <div class="cta"><a class="btn" href="/contact">Discuss your product %s</a>'
-        '<button type="button" class="btn-ghost" data-book>Book a video call</button></div>\n') % ARROW
-
 def page(key, content, title_og, desc, ld=None, crumb=None, gsap=False):
     ids = set(re.findall(r'\bid="([a-z0-9-]+)"', content))
     content = relink(content, ids)
@@ -164,11 +161,13 @@ cards = re.findall(r'   <article .*?</article>\n', sec['PORTFOLIO'], re.S)
 pf = sec['PORTFOLIO']
 g0 = pf.index('  <div class="pgrid clip" id="pgrid">\n')
 g1 = pf.index('  <!-- PF:MORE -->', g0)
-toolkit = pf[pf.index('  <div class="toolhead'):pf.rindex(' </div>\n</section>')]
 # home: four clean picture cards (picture, field, name); the speaker is already in the build section
 def wcard(a):
     key = re.search(r'data-open="([a-z0-9-]+)"', a).group(1)
     img = re.search(r'<img [^>]*class="v2"[^>]*>', a).group(0).replace(' class="v2"', '')
+    alt = re.search(r'<img [^>]*class="v3"[^>]*>', a)   # second view, shown on hover
+    if alt:
+        img += alt.group(0).replace(' class="v3"', ' class="alt"')
     cat = re.search(r'<div class="cat">(.*?)</div>', a).group(1).replace(' & ', ' &amp; ')
     name = re.search(r'<h3>(.*?)</h3>', a).group(1)
     return ('   <article class="glass hov wcard rv-in" data-open="%s" tabindex="0">\n'
@@ -218,6 +217,8 @@ who = ('<section class="sec" id="who">\n <div class="wrap">\n'
        '  <div class="whogrid">\n%s\n  </div>\n'
        '  <p class="secmore rv-in"><a class="btn-ghost" href="/about">More about the studio %s</a></p>\n </div>\n</section>\n') % (
     story, '\n'.join('   ' + t.replace('class="tcard"', 'class="tcard rv-in"', 1) for t in tcards), ARROW)
+whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="whogrid">\n%s\n  </div>\n </div>\n</section>\n') % (
+    '\n'.join('   ' + t.replace('class="tcard"', 'class="tcard rv-in"', 1) for t in tcards))
 home = hero_home + svc_home + build_home + preview + pf_home + who + QUOTE
 out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Custom PCB Design',
             'Product design, embedded firmware and custom PCB design, then we build the working product: 3D-printed parts, assembled boards and the complete device, shipped worldwide from Islamabad.',
@@ -237,27 +238,29 @@ for k in ('product', 'embedded', 'pcb'):
     t = (t[:i] + '</ul>' + deliver + '<div class="cta"><a class="btn" href="/contact" data-svc="%s">Discuss this service %s</a>'
          '<button type="button" class="btn-ghost" data-book>Book a video call</button></div></div><div class="art mart">' % (SVCNAME[k], ARROW)
          + t[i + len('</ul></div><div class="art mart">'):])
-    t = t.replace('<h4>How we work on it</h4>', '<h3 class="sub">How we work on it</h3>')
+    # one list of deliverables (no chip row), one button, and the steps live on /process
+    t = re.sub(r'<ul class="tags">.*?</ul>', '', t, count=1, flags=re.S)
+    t = t.replace('<button type="button" class="btn-ghost" data-book>Book a video call</button>', '', 1)
+    t = re.sub(r'\s*<h4>How we work on it</h4>\s*<div class="specs">.*?</div></div>', '', t, count=1, flags=re.S)
     t = t.replace('<h4>Related projects</h4>', '<h3 class="sub">Related projects</h3>')
     nb = re.search(r'<h4>Engineering notes</h4>\s*(<div class="nb">.*)$', t, re.S)
     if nb:
         title = re.search(r'<h5>(.*?)</h5>', nb.group(1)).group(1)
         t = t[:nb.start()] + ('<details class="notes glass"><summary><span><small>Engineering notes</small>%s</span></summary>%s</details>' % (title, nb.group(1).strip()))
-    t = t.replace('<div class="mtop">', '<div class="mtop rv-in">', 1).replace('<div class="specs">', '<div class="specs rv-in">', 1).replace('<div class="related">', '<div class="related rv-in">', 1)
+    t = t.replace('<div class="mtop">', '<div class="mtop rv-in">', 1).replace('<div class="related">', '<div class="related rv-in">', 1)
     parts.append('<section class="sec svcd" id="%s">\n <div class="wrap">\n%s\n </div>\n</section>\n' % (k, t.strip()))
 jump = ('  <nav class="pjump" aria-label="Services"><a href="#product">Product design</a><a href="#embedded">Embedded systems</a>'
         '<a href="#pcb">PCB design</a><a href="#build">Product building</a><a href="#solutions">What we build</a></nav>\n')
 services = (phero('services', 'Services', 'Services', 'Three engineering services. One working product.',
                   'Product design, embedded systems and PCB design, engineered together by one team around your product’s core purpose, then built into a product you can hold, test and show.', jump)
-            + ''.join(parts) + sec['BUILD'] + sec['SOLUTIONS']
-            + '<section class="sec" id="toolkit">\n <div class="wrap">\n' + toolkit + ' </div>\n</section>\n' + QUOTE)
+            + ''.join(parts) + build_home + re.sub(r'<small>[^<]*</small>(</div>)', r'\1', sec['SOLUTIONS']) + QUOTE)
 out.append(page('services', services, 'Services | Linqore',
                 'Product design and SOLIDWORKS CAD, embedded firmware for STM32, ESP32, nRF and PIC, and custom PCB design, built into a working product by one team in Islamabad.',
                 crumb='Services', gsap=False))
 
 # ---------------------------------------------------------------- process
-process = (phero('process', 'How we work', 'How we work', plead.group(1), plead.group(2), CTA2)
-           + strip_head(sec['PROCESS']) + sec['FAQ'] + QUOTE)
+process = (phero('process', 'How we work', 'How we work', plead.group(1), plead.group(2))
+           + strip_head(sec['PROCESS']) + re.sub(r'<div class="faqhelp">.*?</div>(?=</aside>)', '', sec['FAQ'], count=1, flags=re.S) + QUOTE)
 out.append(page('process', process, 'How we work | Linqore',
                 'How Linqore runs a hardware project: feasibility report, CAD, firmware, PCB design, then build, test and delivery, with a checkpoint you approve at every step. Answers to common questions.',
                 ld=[LD_FAQ], crumb='How we work'))
@@ -268,11 +271,11 @@ pcb = [a for a in cards if 'data-cat="product"' not in a]
 pjump = '  <nav class="pjump" aria-label="Portfolio sections"><a href="#pf-product">Product design (%d)</a><a href="#pf-pcb">PCB design (%d)</a></nav>\n' % (len(prod), len(pcb))
 groups = ('<section class="sec" id="portfolio">\n <div class="wrap">\n'
           '  <div class="pgroup rv-in" id="pf-product"><h2>Product design</h2><p>Complete products and mechanisms: enclosures, assemblies and the electronics inside, designed together in SOLIDWORKS.</p></div>\n'
-          '  <div class="pgrid">\n%s  </div>\n'
+          '  <div class="wcards three">\n%s  </div>\n'
           '  <div class="pgroup rv-in" id="pf-pcb"><h2>PCB design &amp; embedded boards</h2><p>Circuit boards laid out layer by layer and ready for fabrication, with the firmware for the microcontroller on board.</p></div>\n'
-          '  <div class="pgrid">\n%s  </div>\n </div>\n</section>\n') % (''.join(prod), ''.join(pcb))
+          '  <div class="wcards three">\n%s  </div>\n </div>\n</section>\n') % (''.join(wcard(a) for a in prod), ''.join(wcard(a) for a in pcb))
 portfolio = (phero('portfolio', 'Portfolio', 'Portfolio', 'Products and boards we have designed.',
-                   'Every project below is our own design work, shown through original CAD renders, PCB layouts and 3D board views. Open any card for the design highlights and more views.', pjump)
+                   'Every project below is our own design work. Open any one for the design highlights and more views.', pjump)
              + groups + QUOTE)
 out.append(page('portfolio', portfolio, 'Portfolio | Linqore',
                 'Linqore portfolio: product design, embedded systems and PCB design projects, from complete products and mechanisms to custom circuit boards.',
@@ -281,9 +284,10 @@ out.append(page('portfolio', portfolio, 'Portfolio | Linqore',
 # ---------------------------------------------------------------- about
 about = re.sub(r'\s*<div class="eyebrow">About Linqore</div>\s*<h2>.*?</h2>', '', sec['ABOUT'], count=1, flags=re.S)
 about = about.replace('<div class="story" style="margin-top:22px">', '<div class="story">', 1)
+about = re.sub(r'\s*<div><dt>(?:Clients|You receive)</dt>.*?</div>', '', about)   # the cards below say both
 about_page = (phero('about', 'About us', 'About Linqore', 'Engineers in Islamabad who think in layers.',
-                    'A hardware engineering studio that designs the enclosure, firmware and circuit board of your product together, then builds the working product and ships it to you, wherever you are.', CTA2)
-              + about + sec['TRUST'] + QUOTE)
+                    'A hardware engineering studio that designs the enclosure, firmware and circuit board of your product together, then builds the working product and ships it to you, wherever you are.')
+              + about + whosec + QUOTE)
 out.append(page('about', about_page, 'About us | Linqore',
                 'Linqore is a hardware engineering studio in Islamabad, Pakistan. We design product enclosures, embedded firmware and custom PCBs together, then build the working product for clients worldwide.',
                 crumb='About us'))

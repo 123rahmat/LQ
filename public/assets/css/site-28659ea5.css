@@ -302,3 +302,10 @@ body{background:#05080f}
 @media(max-width:760px){.whogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.whogrid{grid-template-columns:minmax(0,1fr);gap:10px}.whogrid .tcard{flex-direction:row;gap:14px;padding:16px}}
 .hero{padding-bottom:24px;background:transparent}.hero+.sec{padding-top:96px}
+
+.wcards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wcard .ph .alt{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.wcard:hover .ph .alt{opacity:1}
+.pgroup+.wcards{margin-top:28px}.wcards+.pgroup{margin-top:72px}
+@media(max-width:1000px){.wcards.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.wcards.three{grid-template-columns:minmax(0,1fr)}}
