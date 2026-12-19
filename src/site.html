@@ -474,9 +474,6 @@ h2{background:linear-gradient(180deg,#fff 42%,#9fe3ff 100%);-webkit-background-c
 
 /* one picture frame for every card: cut-outs float, full photos sit in a rounded inset of the same size */
 .tile.over .media.cut>img,.tile.over .media.cut>img.alt{left:8%;right:8%;top:6%;width:84%;height:56%}
-.tile.over .media:not(.cut):not(.ico):not(.fit)>img{position:absolute;left:8%;top:6%;width:84%;height:56%;object-fit:cover;border-radius:14px;
-border:1px solid rgba(190,215,255,.14);box-shadow:0 18px 34px -14px rgba(4,10,24,.7)}
-.tile.over:hover .media:not(.cut):not(.ico):not(.fit)>img{transform:translateY(-4px) scale(1.02)}
 /* page heroes use the same two-tone heading as every section */
 .phero h1{background:linear-gradient(180deg,#fff 42%,#9fe3ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
@@ -528,6 +525,19 @@ section.quote.tL{background:radial-gradient(ellipse 55% 70% at 50% 50%,rgba(40,1
 section.quote.tD{background:radial-gradient(ellipse 55% 70% at 50% 50%,rgba(40,150,255,.20),transparent 72%),linear-gradient(180deg,transparent 0,rgba(6,14,32,.30) 120px,rgba(6,14,32,.30) calc(100% - 120px),transparent 100%)!important}
 .sec::before,.sec::after{display:none!important}
 .hero::before,.phero::before{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+
+/* product pictures: their own original background, one 16:10 frame in every card */
+.tile .media.photo>img,.tile .media.photo>img.alt{position:absolute;left:8%;top:6%;width:84%;height:auto;aspect-ratio:16/10;object-fit:contain;background:var(--bgc,#e9edf2);
+border-radius:14px;border:1px solid rgba(190,215,255,.14);box-shadow:0 18px 34px -14px rgba(4,10,24,.7);filter:none;mix-blend-mode:normal;transition:transform .7s var(--ease),opacity .6s var(--ease)}
+.tile .media.photo>img.alt{opacity:0}
+.tile:hover .media.photo>img{transform:translateY(-4px) scale(1.02)}
+.tile:hover .media.photo>img.alt{opacity:1}
+.tile:hover .media.photo>img:not(.alt):has(+ img.alt){opacity:0}
+
+.tiles .tile.over .media.photo{aspect-ratio:10/9!important}
+
+.tile.over .media.photo::after{height:34%}
+.tile .media.photo>img{z-index:2}
 </style>
 </head>
 <body>
