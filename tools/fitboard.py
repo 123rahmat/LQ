@@ -6,7 +6,7 @@ Results are cached next to the source as <stem>-fit-<hash>.webp."""
 import hashlib, io
 from PIL import Image, ImageChops, ImageFilter
 
-VERSION = '2'
+VERSION = '3'
 W, H = 1100, 688
 NAVY = (5, 13, 31)          # background of the 3D board views
 
@@ -37,6 +37,8 @@ def fit(pub, url):
         pad = int(max(box[2] - box[0], box[3] - box[1]) * .03)
         box = (max(0, box[0] - pad), max(0, box[1] - pad), min(im.width, box[2] + pad), min(im.height, box[3] + pad))
         board = im.crop(box)
+        if board.width / board.height < .8:       # a tall layout is turned sideways to match the wide frame
+            board = board.transpose(Image.ROTATE_90)
         if board.mode == 'RGBA':
             flat = Image.new('RGB', board.size, NAVY)
             flat.paste(board, mask=board.getchannel('A'))
@@ -50,7 +52,7 @@ def fit(pub, url):
             col = px[1]
         bg = Image.new('RGB', (W, H), col)
         # foreground: the whole board, as large as fits with a small margin
-        s = min(W * .96 / board.width, H * .94 / board.height)
+        s = min(W * .97 / board.width, H * .96 / board.height)
         fg = board.resize((round(board.width * s), round(board.height * s)), Image.LANCZOS)
         x, y = (W - fg.width) // 2, (H - fg.height) // 2
         if fg.mode == 'RGBA':
