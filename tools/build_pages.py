@@ -161,12 +161,30 @@ cards = re.findall(r'   <article .*?</article>\n', sec['PORTFOLIO'], re.S)
 # a picture or icon on top, a short label and a name, and one Explore button top left of the picture
 GO = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" '
       'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-def tile(media, kicker, title, href=None, open_=None, mcls='', mattr='', label='Explore'):
-    tag, attr = ('a', 'href="%s"' % href) if href else ('article', 'data-open="%s" tabindex="0"' % open_)
-    return ('   <%s class="glass hov tile rv-in" %s>\n'
-            '    <div class="media%s"%s>%s<span class="xp" aria-hidden="true">%s<em>%s</em></span></div>\n'
-            '    <div class="bd"><span class="k">%s</span><h3>%s</h3></div>\n   </%s>\n') % (
-        tag, attr, (' ' + mcls) if mcls else '', (' ' + mattr) if mattr else '', media, GO, label, kicker, title, tag)
+def tile(media, kicker, title, href=None, open_=None, mcls='', mattr='', label='Explore', desc='', foot='', over=''):
+    if href:
+        tag, attr = 'a', ' href="%s"' % href
+    elif open_:
+        tag, attr = 'article', ' data-open="%s" tabindex="0"' % open_
+    else:
+        tag, attr = 'div', ''
+    xp = '<span class="xp" aria-hidden="true">%s<em>%s</em></span>' % (GO, label) if tag != 'div' else ''
+    if over:   # everything inside the picture: label, name and one short line
+        return ('   <%s class="glass hov tile over rv-in"%s>\n'
+                '    <div class="media%s"%s>%s%s<div class="cap"><span class="k">%s</span><h3>%s</h3><p>%s</p></div></div>\n   </%s>\n') % (
+            tag, attr, (' ' + mcls) if mcls else '', (' ' + mattr) if mattr else '', media, xp, kicker, title, over, tag)
+    body = ('<p>%s</p>' % desc if desc else '') + ('<span class="ft">%s</span>' % foot if foot else '')
+    return ('   <%s class="glass hov tile%s rv-in"%s>\n'
+            '    <div class="media%s"%s>%s%s</div>\n'
+            '    <div class="bd"><span class="k">%s</span><h3>%s</h3>%s</div>\n   </%s>\n') % (
+        tag, ' info' if body else '', attr, (' ' + mcls) if mcls else '', (' ' + mattr) if mattr else '', media, xp, kicker, title, body, tag)
+def sol_tiles(html, media=None):
+    """Icon cards from the build and solutions sections (icon, first tags as label, name, one line)."""
+    out = []
+    for i, (svg, name, desc, tags) in enumerate(re.findall(r'<div class="glass hov sol rv-in"><i>(<svg.*?</svg>)</i><b>(.*?)</b><p>(.*?)</p><small>(.*?)</small></div>', html, re.S)):
+        m = media[i] if media else svg.replace('<svg ', '<svg class="i" ', 1)
+        out.append(tile(m, ' · '.join(tags.split(' · ')[:2]), name, mcls='' if media else 'art ico', desc=desc))
+    return out
 def icon(paths, num=''):
     return ('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
             'stroke-linejoin="round" aria-hidden="true">%s</svg>%s') % (paths, '<span class="num" aria-hidden="true">%s</span>' % num if num else '')
@@ -193,20 +211,19 @@ def pic(k, alt):
 hero_home = re.sub(r'\s*<ul class="pts">.*?</ul>', '', sec['HERO'], count=1, flags=re.S)
 hero_home = re.sub(r'\s*<div class="wrap">\s*<ol class="hpath".*?</ol>\s*</div>', '', hero_home, count=1, flags=re.S)
 
-# build section for /services: no tag lines, no closing banner
-build_home = re.sub(r'<small>[^<]*</small>(</div>)', r'\1', sec['BUILD'])
-build_home = re.sub(r'\s*<div class="buildcta rv-in">.*?</div>(?=\n </div>\n</section>)', '', build_home, count=1, flags=re.S)
-
 # 1 what we do: the three services
 svc_t = []
-for k, num, layer, name in (('product', '01', 'The body', 'Product design'), ('embedded', '02', 'The logic', 'Embedded systems'),
-                            ('pcb', '03', 'The board', 'PCB design')):
+for k, num, layer, name, line in (('product', '01', 'The body', 'Product design', 'Enclosures and CAD shaped around the electronics inside.'),
+                                  ('embedded', '02', 'The logic', 'Embedded systems', 'Firmware that reads sensors, drives outputs and connects.'),
+                                  ('pcb', '03', 'The board', 'PCB design', 'Custom boards, checked and ready for fabrication.')):
     art = re.search(r'<article class="glass hov svc rv-in" data-open="%s".*?(<svg class="psvg".*?</svg>)' % k, sec['SERVICES'], re.S).group(1)
-    svc_t.append(tile(art, '%s<i></i>%s' % (num, layer), name, href='/services#%s' % k, mcls='art', mattr='data-orbit'))
+    svc_t.append(tile(art, '%s<i></i>%s' % (num, layer), name, href='/services#%s' % k, mcls='art', mattr='data-orbit', over=line))
 home_svc = section('services', 'What we do', 'Three layers. One product.', svc_t, 3)
 
 # 2 how we build: the speaker going together, then what we deliver
 bvis = re.search(r'  <figure class="bvis rv-in">.*?</figure>\n', sec['BUILD'], re.S).group(0)
+BUILDPIC = [pic('nema23a', 'Gearbox housing designed for 3D printing'), pic('bat3d', 'Assembled battery charging and motor control board'),
+            pic('pic3d', 'PIC18F development board'), pic('pilla', 'Smart pill dispenser, a complete product')]
 build_t = [tile(pic('nema23a', 'Gearbox housing designed for 3D printing'), 'Make', '3D-printed parts &amp; enclosures', href='/services#build'),
            tile(pic('bat3d', 'Assembled battery charging and motor control board'), 'Assemble', 'PCB fabrication &amp; assembly', href='/services#build'),
            tile(pic('pic3d', 'PIC18F development board'), 'Program', 'Programmed embedded boards', href='/services#build'),
@@ -241,8 +258,9 @@ tcards = re.findall(r'<div class="tcard">.*?</div></div>', sec['TRUST'])
 trust = re.findall(r'<div class="tcard"><i>(\d+)</i><div><b>(.*?)</b>', sec['TRUST'])
 home_who = section('who', 'Who we are', 'Engineers in Islamabad who think in layers.',
                    [tile(icon(WHOI[i]), WHOK[i], b_, href='/about', mcls='art ico') for i, (n, b_) in enumerate(trust)], 5)
-whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="whogrid">\n%s\n  </div>\n </div>\n</section>\n') % (
-    '\n'.join('   ' + t.replace('class="tcard"', 'class="tcard rv-in"', 1) for t in tcards))
+trustfull = re.findall(r'<div class="tcard"><i>\d+</i><div><b>(.*?)</b><small>(.*?)</small>', sec['TRUST'])
+whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="tiles t5">\n%s  </div>\n </div>\n</section>\n') % ''.join(
+    tile(icon(WHOI[i]), WHOK[i], b_, mcls='art ico', desc=d_) for i, (b_, d_) in enumerate(trustfull))
 
 home = hero_home + home_svc + home_build + home_steps + home_work + home_who + QUOTE
 out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Custom PCB Design',
@@ -283,16 +301,25 @@ for k in ('product', 'embedded', 'pcb'):
     parts.append('<section class="sec svcd" id="%s">\n <div class="wrap">\n%s\n </div>\n</section>\n' % (k, t.strip()))
 jump = ('  <nav class="pjump" aria-label="Services"><a href="#product">Product design</a><a href="#embedded">Embedded systems</a>'
         '<a href="#pcb">PCB design</a><a href="#build">Product building</a><a href="#solutions">What we build</a></nav>\n')
+bh = re.search(r'<div class="head rv-in">.*?</div>(?=\s*<figure)', sec['BUILD'], re.S).group(0)
+svc_build = ('<section class="sec" id="build">\n <div class="wrap">\n  <div class="bhead">\n  %s\n%s  </div>\n  <div class="tiles t4">\n%s  </div>\n </div>\n</section>\n') % (
+    bh, bvis, ''.join(sol_tiles(sec['BUILD'], BUILDPIC)))
+sh = re.search(r'<div class="head rv-in">.*?</div>(?=\s*<div class="sols">)', sec['SOLUTIONS'], re.S).group(0)
+svc_sol = ('<section class="sec" id="solutions">\n <div class="wrap">\n  %s\n  <div class="tiles t4">\n%s  </div>\n </div>\n</section>\n') % (
+    sh, ''.join(sol_tiles(sec['SOLUTIONS'])))
 services = (phero('services', 'Services', 'Services', 'Three engineering services. One working product.',
                   'Product design, embedded systems and PCB design, engineered together by one team around your product’s core purpose, then built into a product you can hold, test and show.', jump)
-            + ''.join(parts) + build_home + re.sub(r'<small>[^<]*</small>(</div>)', r'\1', sec['SOLUTIONS']) + QUOTE)
+            + ''.join(parts) + svc_build + svc_sol + QUOTE)
 out.append(page('services', services, 'Services | Linqore',
                 'Product design and SOLIDWORKS CAD, embedded firmware for STM32, ESP32, nRF and PIC, and custom PCB design, built into a working product by one team in Islamabad.',
                 crumb='Services', gsap=False))
 
 # ---------------------------------------------------------------- process
+stepfull = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3><p>(.*?)</p><div class="out"><b>CHECKPOINT:</b> (.*?)</div>', sec['PROCESS'], re.S)
+proc_steps = ('<section class="sec" id="process">\n <div class="wrap">\n  <div class="tiles t6">\n%s  </div>\n </div>\n</section>\n') % ''.join(
+    tile(icon(STEPI[i]), 'Step %s' % n, t_, mcls='art ico', desc=d_, foot='Checkpoint: ' + c_) for i, (n, t_, d_, c_) in enumerate(stepfull))
 process = (phero('process', 'How we work', 'How we work', plead.group(1), plead.group(2))
-           + strip_head(sec['PROCESS']) + re.sub(r'<div class="faqhelp">.*?</div>(?=</aside>)', '', sec['FAQ'], count=1, flags=re.S) + QUOTE)
+           + proc_steps + re.sub(r'<div class="faqhelp">.*?</div>(?=</aside>)', '', sec['FAQ'], count=1, flags=re.S) + QUOTE)
 out.append(page('process', process, 'How we work | Linqore',
                 'How Linqore runs a hardware project: feasibility report, CAD, firmware, PCB design, then build, test and delivery, with a checkpoint you approve at every step. Answers to common questions.',
                 ld=[LD_FAQ], crumb='How we work'))
