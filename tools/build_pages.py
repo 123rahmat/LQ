@@ -169,11 +169,17 @@ pf_home = (pf[:g0].replace('  <!-- PF:HEAD -->\n', '').replace('  <!-- /PF:HEAD 
            + '  <div class="pgrid" id="pgrid">\n' + ''.join(cards[:4]) + '  </div>\n </div>\n</section>\n')
 
 svc_home = sec['SERVICES']
-for k in ('product', 'embedded', 'pcb'):
-    svc_home = svc_home.replace('<article class="glass hov svc rv-in" data-open="%s" tabindex="0">' % k, '<article class="glass hov svc rv-in lcard">')
-    i = svc_home.index('<button class="go" type="button">View service details')
-    j = svc_home.index('</button>', i)
-    svc_home = svc_home[:i] + '<a class="go" href="/services#%s">Explore the service%s</a>' % (k, svc_home[svc_home.index('<svg', i):j]) + svc_home[j + 9:]
+# home: clean picture cards (art, layer and name); the details live on /services
+SCARD = {'product': ('01', 'The body', 'Product design'), 'embedded': ('02', 'The logic', 'Embedded systems'), 'pcb': ('03', 'The board', 'PCB design')}
+for k, (num, layer, name) in SCARD.items():
+    a = svc_home.index('<article class="glass hov svc rv-in" data-open="%s" tabindex="0">' % k)
+    b = svc_home.index('</article>', a) + len('</article>')
+    art = re.search(r'<svg class="psvg".*?</svg>', svc_home[a:b], re.S).group(0)
+    card = ('<a class="glass hov scard rv-in" href="/services#%s">\n'
+            '    <div class="im art" data-orbit>%s<span class="xp" aria-hidden="true">Explore%s</span></div>\n'
+            '    <div class="bd"><span class="k">%s<i></i>%s</span><h3>%s</h3></div>\n   </a>') % (k, art, ARROW, num, layer, name)
+    svc_home = svc_home[:a] + card + svc_home[b:]
+svc_home = svc_home.replace('<div class="svcs">', '<div class="svcs scards">', 1)
 svc_home = svc_home.replace('</div>\n </div>\n</section>', '</div>\n  <p class="secmore rv-in"><a class="btn-ghost" href="/services">All services and what we build %s</a></p>\n </div>\n</section>' % ARROW, 1)
 
 steps = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3>.*?<b>CHECKPOINT:</b> (.*?)</div>', sec['PROCESS'], re.S)
