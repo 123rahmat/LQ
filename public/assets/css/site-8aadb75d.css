@@ -538,3 +538,18 @@ section.tL{background:linear-gradient(180deg,transparent 0,rgba(90,135,205,.12) 
 section.tD{background:linear-gradient(180deg,transparent 0,rgba(12,26,52,.16) 160px,rgba(12,26,52,.16) calc(100% - 160px),transparent 100%)!important}
 section.quote.tL,section.quote.tD{background:radial-gradient(ellipse 50% 65% at 50% 50%,rgba(40,150,255,.14),transparent 72%)!important}
 footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!important}
+
+/* hero picture in the site's own blue, text and picture centred on one line */
+.hero .hgrid{align-items:center;gap:32px}
+.hero h1{font-size:clamp(40px,4.4vw,62px)!important}
+.rig{filter:brightness(1.16) saturate(1.04) drop-shadow(0 40px 60px rgba(8,18,40,.45))}
+.hglow{background:radial-gradient(circle,rgba(70,160,255,.30),rgba(40,130,255,.10) 45%,transparent 70%)!important}
+.stage::after{background:radial-gradient(closest-side,rgba(90,170,255,.28),transparent)}
+
+/* product cards: picture on top, caption underneath in its own space (never on the picture) */
+.tiles .tile.over .media.photo{aspect-ratio:auto!important;display:flex!important;flex-direction:column;flex:1;padding:14px 14px 0;place-items:initial}
+.tile.over .media.photo::after{display:none}
+.tile .media.photo>img:not(.alt){position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;flex:none}
+.tile .media.photo>img.alt{left:14px!important;top:14px!important;width:calc(100% - 28px)!important;height:auto!important}
+.tile.over .media.photo .cap{position:static!important;padding:16px 6px 18px!important;margin-top:auto}
+.tile.over .media.photo .xp{top:22px;left:22px}
