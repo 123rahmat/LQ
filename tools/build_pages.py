@@ -4,7 +4,7 @@
 src/site.html is the single source: one long page that holds every section,
 the header, footer, pop-ups and styles. This script cuts it into pages:
 
-  /            index.html      hero, what we do, how we build, how we work, our work, who we are
+  /            index.html      hero, then image cards: what we do, how we build, how we work, our work, who we are
   /services    services.html   each service with its own projects, building, what we build
   /process     process.html    the six steps and the FAQ
   /about       about.html      the studio
@@ -157,69 +157,94 @@ QUOTE = sec['QUOTE']
 
 # ---------------------------------------------------------------- home
 cards = re.findall(r'   <article .*?</article>\n', sec['PORTFOLIO'], re.S)
-pf = sec['PORTFOLIO']
-g0 = pf.index('  <div class="pgrid clip" id="pgrid">\n')
-g1 = pf.index('  <!-- PF:MORE -->', g0)
-# home: four clean picture cards (picture, field, name); the speaker is already in the build section
+# ---- one card for everything on the home page (and the projects on /services):
+# a picture or icon on top, a short label and a name, and one Explore button top left of the picture
+GO = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" '
+      'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+def tile(media, kicker, title, href=None, open_=None, mcls='', mattr='', label='Explore'):
+    tag, attr = ('a', 'href="%s"' % href) if href else ('article', 'data-open="%s" tabindex="0"' % open_)
+    return ('   <%s class="glass hov tile rv-in" %s>\n'
+            '    <div class="media%s"%s>%s<span class="xp" aria-hidden="true">%s<em>%s</em></span></div>\n'
+            '    <div class="bd"><span class="k">%s</span><h3>%s</h3></div>\n   </%s>\n') % (
+        tag, attr, (' ' + mcls) if mcls else '', (' ' + mattr) if mattr else '', media, GO, label, kicker, title, tag)
+def icon(paths, num=''):
+    return ('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true">%s</svg>%s') % (paths, '<span class="num" aria-hidden="true">%s</span>' % num if num else '')
+def shead(eyebrow, h2):
+    return '  <div class="head rv-in"><div class="eyebrow">%s</div><h2>%s</h2></div>\n' % (eyebrow, h2)
+def section(id_, eyebrow, h2, tiles, n, extra=''):
+    return ('<section class="sec" id="%s">\n <div class="wrap">\n%s%s  <div class="tiles t%d">\n%s  </div>\n </div>\n</section>\n') % (
+        id_, shead(eyebrow, h2), extra, n, ''.join(tiles))
+
 def wcard(a):
     key = re.search(r'data-open="([a-z0-9-]+)"', a).group(1)
     img = re.search(r'<img [^>]*class="v2"[^>]*>', a).group(0).replace(' class="v2"', '')
     alt = re.search(r'<img [^>]*class="v3"[^>]*>', a)   # second view, shown on hover
     if alt:
         img += alt.group(0).replace(' class="v3"', ' class="alt"')
-    cat = re.search(r'<div class="cat">(.*?)</div>', a).group(1).replace(' & ', ' &amp; ')
+    cat = re.search(r'<div class="cat">(.*?)</div>', a).group(1).split(' · ')[-1].replace(' & ', ' &amp; ')
     name = re.search(r'<h3>(.*?)</h3>', a).group(1)
-    return ('   <article class="glass hov wcard rv-in" data-open="%s" tabindex="0">\n'
-            '    <div class="ph">%s<span class="xp" aria-hidden="true">View project%s</span></div>\n'
-            '    <div class="bd"><span class="k">%s</span><h3>%s</h3></div>\n   </article>\n') % (key, img, ARROW, cat, name)
+    return tile(img, cat, name, open_=key, label='View')
 byk = {re.search(r'data-open="([a-z0-9-]+)"', a).group(1): a for a in cards}
-feat = [byk[k] for k in ('aquarium-water-tester', 'wearable-band', 'esp32-development', 'battery-motor-control')]
-pfhead = pf[:g0].replace('  <!-- PF:HEAD -->\n', '').replace('  <!-- /PF:HEAD -->\n', '')
-pfhead = re.sub(r'(<h2>A few of the products and boards we have designed\.</h2>)<p>.*?</p>', r'\1', pfhead, flags=re.S)
-pfhead = re.sub(r'<a class="btn" href="/portfolio">.*?</a>', '<a class="btn" href="/services#product">Projects by service %s</a>' % ARROW, pfhead, count=1, flags=re.S)
-pf_home = pfhead + '  <div class="wcards">\n' + ''.join(wcard(a) for a in feat) + '  </div>\n </div>\n</section>\n'
+def pic(k, alt):
+    return '<img loading="lazy" decoding="async" width="1100" height="688" src="%s" alt="%s">' % (imgsrc[k], alt)
 
-# home: hero without the points and the layer strip (the services section shows both)
+# hero without the points and the layer strip (the cards below show both)
 hero_home = re.sub(r'\s*<ul class="pts">.*?</ul>', '', sec['HERO'], count=1, flags=re.S)
 hero_home = re.sub(r'\s*<div class="wrap">\s*<ol class="hpath".*?</ol>\s*</div>', '', hero_home, count=1, flags=re.S)
-# home: build section without the repeated tag lines and closing banner (the page ends with one call to action)
+
+# build section for /services: no tag lines, no closing banner
 build_home = re.sub(r'<small>[^<]*</small>(</div>)', r'\1', sec['BUILD'])
 build_home = re.sub(r'\s*<div class="buildcta rv-in">.*?</div>(?=\n </div>\n</section>)', '', build_home, count=1, flags=re.S)
 
-svc_home = sec['SERVICES']
-# home: clean picture cards (art, layer and name); the details live on /services
-SCARD = {'product': ('01', 'The body', 'Product design'), 'embedded': ('02', 'The logic', 'Embedded systems'), 'pcb': ('03', 'The board', 'PCB design')}
-for k, (num, layer, name) in SCARD.items():
-    a = svc_home.index('<article class="glass hov svc rv-in" data-open="%s" tabindex="0">' % k)
-    b = svc_home.index('</article>', a) + len('</article>')
-    art = re.search(r'<svg class="psvg".*?</svg>', svc_home[a:b], re.S).group(0)
-    card = ('<a class="glass hov scard rv-in" href="/services#%s">\n'
-            '    <div class="im art" data-orbit>%s<span class="xp" aria-hidden="true">Explore%s</span></div>\n'
-            '    <div class="bd"><span class="k">%s<i></i>%s</span><h3>%s</h3></div>\n   </a>') % (k, art, ARROW, num, layer, name)
-    svc_home = svc_home[:a] + card + svc_home[b:]
-svc_home = svc_home.replace('<div class="svcs">', '<div class="svcs scards">', 1)
-svc_home = svc_home.replace('</div>\n </div>\n</section>', '</div>\n  <p class="secmore rv-in"><a class="btn-ghost" href="/services">All services and what we build %s</a></p>\n </div>\n</section>' % ARROW, 1)
+# 1 what we do: the three services
+svc_t = []
+for k, num, layer, name in (('product', '01', 'The body', 'Product design'), ('embedded', '02', 'The logic', 'Embedded systems'),
+                            ('pcb', '03', 'The board', 'PCB design')):
+    art = re.search(r'<article class="glass hov svc rv-in" data-open="%s".*?(<svg class="psvg".*?</svg>)' % k, sec['SERVICES'], re.S).group(1)
+    svc_t.append(tile(art, '%s<i></i>%s' % (num, layer), name, href='/services#%s' % k, mcls='art', mattr='data-orbit'))
+home_svc = section('services', 'What we do', 'Three layers. One product.', svc_t, 3)
 
-steps = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3>.*?<b>CHECKPOINT:</b> (.*?)</div>', sec['PROCESS'], re.S)
+# 2 how we build: the speaker going together, then what we deliver
+bvis = re.search(r'  <figure class="bvis rv-in">.*?</figure>\n', sec['BUILD'], re.S).group(0)
+build_t = [tile(pic('nema23a', 'Gearbox housing designed for 3D printing'), 'Make', '3D-printed parts &amp; enclosures', href='/services#build'),
+           tile(pic('bat3d', 'Assembled battery charging and motor control board'), 'Assemble', 'PCB fabrication &amp; assembly', href='/services#build'),
+           tile(pic('pic3d', 'PIC18F development board'), 'Program', 'Programmed embedded boards', href='/services#build'),
+           tile(pic('pilla', 'Smart pill dispenser, a complete product'), 'Deliver', 'Complete working product', href='/services#build')]
+home_build = section('build', 'How we build', 'The engineers who design your product build it.', build_t, 4,
+                     '  <div class="bwide">\n' + bvis + '  </div>\n')
+
+# 3 how we work: the six steps
+STEPI = ['<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+         '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+         '<rect x="7" y="7" width="10" height="10" rx="1.6"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+         '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="16" cy="8" r="1.6"/><path d="M9.6 8h4.8M8 9.6V14l2 2h4.4M16 9.6v4.8"/>',
+         '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+         '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>']
+steps = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3>', sec['PROCESS'])
 plead = re.search(r'<h2>(.*?)</h2><p>(.*?)</p>', sec['PROCESS'], re.S)
-preview = ('<section class="sec" id="howwework">\n <div class="wrap">\n  <div class="head split rv-in"><div class="eyebrow">How we work</div><h2>%s</h2><p>%s</p></div>\n'
-           '  <ol class="pstrip">\n%s  </ol>\n  <p class="secmore rv-in"><a class="btn-ghost" href="/process">See every step and the FAQ %s</a></p>\n </div>\n</section>\n') % (
-    plead.group(1), plead.group(2), ''.join('   <li class="rv-in"><span class="n">%s</span><b>%s</b><small>%s</small></li>\n' % s_ for s_ in steps), ARROW)
+home_steps = section('howwework', 'How we work', plead.group(1),
+                     [tile(icon(STEPI[i]), 'Step %s' % n, t_, href='/process', mcls='art ico') for i, (n, t_) in enumerate(steps)], 6)
 
-# home tells one story, each part once: what we do, how we build, how we work, our work, who we are
-svc_home = svc_home.replace('<div class="eyebrow">Our services</div>', '<div class="eyebrow">What we do</div>', 1)
-build_home = re.sub(r'<div class="eyebrow">Designed and built .*?</div>', '<div class="eyebrow">How we build</div>', build_home, count=1)
-pf_home = pf_home.replace('<div class="eyebrow">Featured work</div>', '<div class="eyebrow">Our work</div>', 1)
+# 4 our work: four projects (the speaker is already in the build section)
+home_work = section('portfolio', 'Our work', 'Products and boards we have designed.',
+                    [wcard(byk[k]) for k in ('aquarium-water-tester', 'wearable-band', 'dongle', 'esp32-development')], 4)
+
+# 5 who we are: how we engage
+WHOI = ['<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
+        '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+        '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>']
+WHOK = ['Before we start', 'Your files', 'Response', 'Quality', 'Clients']
 tcards = re.findall(r'<div class="tcard">.*?</div></div>', sec['TRUST'])
-story = re.search(r'<div class="story"[^>]*>\s*<p>(.*?)</p>', sec['ABOUT'], re.S).group(1)
-who = ('<section class="sec" id="who">\n <div class="wrap">\n'
-       '  <div class="head split rv-in"><div class="eyebrow">Who we are</div><h2>Engineers in Islamabad who think in layers.</h2><p>%s</p></div>\n'
-       '  <div class="whogrid">\n%s\n  </div>\n'
-       '  <p class="secmore rv-in"><a class="btn-ghost" href="/about">More about the studio %s</a></p>\n </div>\n</section>\n') % (
-    story, '\n'.join('   ' + t.replace('class="tcard"', 'class="tcard rv-in"', 1) for t in tcards), ARROW)
+trust = re.findall(r'<div class="tcard"><i>(\d+)</i><div><b>(.*?)</b>', sec['TRUST'])
+home_who = section('who', 'Who we are', 'Engineers in Islamabad who think in layers.',
+                   [tile(icon(WHOI[i]), WHOK[i], b_, href='/about', mcls='art ico') for i, (n, b_) in enumerate(trust)], 5)
 whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="whogrid">\n%s\n  </div>\n </div>\n</section>\n') % (
     '\n'.join('   ' + t.replace('class="tcard"', 'class="tcard rv-in"', 1) for t in tcards))
-home = hero_home + svc_home + build_home + preview + pf_home + who + QUOTE
+
+home = hero_home + home_svc + home_build + home_steps + home_work + home_who + QUOTE
 out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Custom PCB Design',
             'Product design, embedded firmware and custom PCB design, then we build the working product: 3D-printed parts, assembled boards and the complete device, shipped worldwide from Islamabad.',
             ld=[LD_ORG], gsap=True)]
@@ -248,7 +273,7 @@ for k in ('product', 'embedded', 'pcb'):
     t = t.replace('<button type="button" class="btn-ghost" data-book>Book a video call</button>', '', 1)
     t = re.sub(r'\s*<h4>How we work on it</h4>\s*<div class="specs">.*?</div></div>', '', t, count=1, flags=re.S)
     t = re.sub(r'<h4>Related projects</h4>\s*<div class="related">.*?</button></div>\s*(?:<p class="seeall">.*?</p>)?',
-               lambda m: '<h3 class="sub">Projects</h3>\n <div class="wcards three">\n%s </div>\n' % ''.join(wcard(byk[x]) for x in SVCWORK[k]),
+               lambda m: '<h3 class="sub">Projects</h3>\n <div class="tiles t3">\n%s </div>\n' % ''.join(wcard(byk[x]) for x in SVCWORK[k]),
                t, count=1, flags=re.S)
     nb = re.search(r'<h4>Engineering notes</h4>\s*(<div class="nb">.*)$', t, re.S)
     if nb:
