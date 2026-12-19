@@ -312,8 +312,8 @@ out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Cust
 svc_cards = dict(re.findall(r'<article class="glass hov svc rv-in" data-open="([a-z]+)" tabindex="0">(.*?)</article>', sec['SERVICES'], re.S))
 SVCWORK = {'product': ('smart-speaker', 'aquarium-water-tester', 'wearable-band', 'bacteria-tester', 'smart-pill-dispenser',
                        'smt-splicing-tool', 'nema17-planetary-gearbox', 'nema23-gearbox'),
-           'embedded': ('dongle', 'nano-tracker', 'esp32-development', 'pic18f-development', 'battery-motor-control'),
-           'pcb': ('esp32-development', 'pic18f-development', 'battery-motor-control')}
+           'embedded': ('dongle', 'nano-tracker', 'esp32-development', 'pic18f-development', 'battery-motor-control', 'ac-power-control'),
+           'pcb': ('esp32-development', 'pic18f-development', 'battery-motor-control', 'ac-power-control')}
 assert set(sum(SVCWORK.values(), ())) == set(byk), 'every project is shown under at least one service'  # controller boards appear under Embedded and PCB
 SVCNAME = {'product': 'Product design and development', 'embedded': 'Embedded systems and firmware', 'pcb': 'PCB design and electronics'}
 parts = []
