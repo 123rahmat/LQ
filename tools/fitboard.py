@@ -7,7 +7,7 @@ Results are cached next to the source as <stem>-fit-<hash>.webp."""
 import hashlib, io
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-VERSION = '7'
+VERSION = '9'
 W, H = 1100, 688
 NAVY = (5, 13, 31)          # background of the 3D board views
 
@@ -40,6 +40,48 @@ def _content_box(im):
     return mask.getbbox()
 
 
+SENT = (255, 0, 254)
+
+
+def _lift(rgb, tol):
+    """Make the canvas joined to the picture's edge see-through, whatever its colour (several canvases allowed)."""
+    w, h = rgb.size
+    work = rgb.copy()
+    seeds = [(x, y) for x in range(0, w, 12) for y in (0, h - 1)] + [(x, y) for y in range(0, h, 12) for x in (0, w - 1)]
+    for p in seeds:
+        if work.getpixel(p) != SENT:
+            ImageDraw.floodfill(work, p, SENT, thresh=tol)
+    m = ImageChops.difference(work, Image.new('RGB', work.size, SENT)).convert('L').point(lambda v: 0 if v == 0 else 255)
+    m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))   # clean, soft edge
+    out = rgb.convert('RGBA')
+    out.putalpha(m)
+    return out
+
+
+def _backdrop(w, h):
+    """One studio backdrop for every board: deep site navy with soft light in the middle."""
+    bg = Image.new('RGB', (w, h), (7, 17, 38))
+    glow = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(glow).ellipse((w * .08, h * .04, w * .92, h * .96), fill=255)
+    bg.paste(Image.new('RGB', (w, h), (30, 62, 118)), (0, 0), glow.filter(ImageFilter.GaussianBlur(min(w, h) * .2)))
+    return bg
+
+
+def _place(bg, board, fw, fh):
+    w, h = bg.size
+    s = min(w * fw / board.width, h * fh / board.height)
+    fg = board.resize((round(board.width * s), round(board.height * s)), Image.LANCZOS)
+    if s > 1:
+        fg = fg.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=2))
+    x, y = (w - fg.width) // 2, (h - fg.height) // 2
+    a = fg.getchannel('A')
+    shadow = Image.new('L', (w, h), 0)
+    shadow.paste(a, (x, y + round(h * .025)))
+    bg.paste(Image.new('RGB', (w, h), (0, 4, 12)), (0, 0), shadow.filter(ImageFilter.GaussianBlur(h * .03)).point(lambda v: v * 3 // 4))
+    bg.paste(fg, (x, y), a)
+    return bg
+
+
 def fit(pub, url, full=False):
     path = pub / url.lstrip('/')
     raw = path.read_bytes()
@@ -49,57 +91,27 @@ def fit(pub, url, full=False):
         for old in path.parent.glob('%s-%s-*.webp' % (path.stem.rsplit('-', 1)[0], tag)):
             old.unlink()
         im = Image.open(io.BytesIO(raw))
-        im = im.convert('RGBA') if 'A' in im.getbands() else im.convert('RGB')
-        canvas = NAVY
-        if im.mode == 'RGB' and '2d' in path.stem:   # 2D layouts only: their plain drawing canvas
-            im, canvas = _lift_canvas(im)
-        elif im.mode == 'RGB':
-            canvas = sorted((im.getpixel(p) for p in ((1, 1), (im.width - 2, 1), (1, im.height - 2), (im.width - 2, im.height - 2))), key=sum)[1]
-        box = _content_box(im) or (0, 0) + im.size
-        pad = int(max(box[2] - box[0], box[3] - box[1]) * .01)
-        box = (max(0, box[0] - pad), max(0, box[1] - pad), min(im.width, box[2] + pad), min(im.height, box[3] + pad))
-        board = im.crop(box)
-        if board.width / board.height < .8:       # a tall layout is turned sideways to match the wide frame
+        im = im.convert('RGB')
+        if '2d' in path.stem:                     # drop light screenshot strips (rulers, toolbars) at the edges
+            g = im.convert('L')
+            def light(box):
+                return sum(g.crop(box).getdata()) / max(1, (box[2] - box[0]) * (box[3] - box[1])) > 120
+            t, b, l, r = 0, im.height, 0, im.width
+            while t < b // 4 and light((0, t, im.width, t + 1)): t += 1
+            while b > im.height * 3 // 4 and light((0, b - 1, im.width, b)): b -= 1
+            while l < r // 4 and light((l, 0, l + 1, im.height)): l += 1
+            while r > im.width * 3 // 4 and light((r - 1, 0, r, im.height)): r -= 1
+            if t: t += 3
+            im = im.crop((l, t, r, b))
+        im = _lift(im, 26 if '2d' in path.stem else 14)
+        board = im.crop(im.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox() or (0, 0) + im.size)
+        if board.width / board.height < .8:       # a tall board is turned sideways to match the wide frame
             board = board.transpose(Image.ROTATE_90)
-        if board.mode == 'RGBA':
-            flat = Image.new('RGB', board.size, NAVY)
-            flat.paste(board, mask=board.getchannel('A'))
+        if full:                                  # project window: whole board at its own shape, same backdrop
+            pw, ph = round(board.width * 1.12), round(board.height * 1.14)
+            sc = 1400 / max(pw, ph)
+            pw, ph = round(pw * sc), round(ph * sc)
+            _place(_backdrop(pw, ph), board, 1 / 1.12, 1 / 1.14).save(out, 'WEBP', quality=88)
         else:
-            flat = board
-        if full:                                  # whole board at its own shape, for the project window
-            if board.mode == 'RGBA':
-                flat = Image.new('RGB', board.size, canvas)
-                flat.paste(board, mask=board.getchannel('A'))
-                board = flat
-            board.save(out, 'WEBP', quality=88)
-            return '/' + str(out.relative_to(pub))
-        # background colour: the picture's own canvas (black for 2D layouts, navy for 3D views)
-        col = canvas
-        ratio = board.width / board.height
-        if abs(ratio / (W / H) - 1) <= .1:
-            # nearly the frame's shape: the board covers the whole frame, edges trimmed evenly
-            s = max(W / board.width, H / board.height)
-            fg = board.resize((round(board.width * s), round(board.height * s)), Image.LANCZOS)
-            x, y = (fg.width - W) // 2, (fg.height - H) // 2
-            fg = fg.crop((x, y, x + W, y + H))
-            bg = Image.new('RGB', (W, H), col)
-            bg.paste(fg, (0, 0), fg.getchannel('A') if fg.mode == 'RGBA' else None)
-        else:
-            # another shape: the whole board, large, on a softly lit backdrop of its own colour with a shadow
-            lit = tuple(min(255, c + 34) for c in col)
-            bg = Image.new('RGB', (W, H), col)
-            glow = Image.new('L', (W, H), 0)
-            ImageDraw.Draw(glow).ellipse((W * .05, H * .02, W * .95, H * .98), fill=255)
-            bg.paste(Image.new('RGB', (W, H), lit), (0, 0), glow.filter(ImageFilter.GaussianBlur(120)))
-            s = min(W * .9 / board.width, H * .88 / board.height)
-            fg = board.resize((round(board.width * s), round(board.height * s)), Image.LANCZOS)
-            if s > 1:
-                fg = fg.filter(ImageFilter.UnsharpMask(radius=1.4, percent=90, threshold=2))
-            x, y = (W - fg.width) // 2, (H - fg.height) // 2
-            shadow = Image.new('L', (W, H), 0)
-            sm = fg.getchannel('A') if fg.mode == 'RGBA' else Image.new('L', fg.size, 255)
-            shadow.paste(sm, (x, y + 14))
-            bg.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), shadow.filter(ImageFilter.GaussianBlur(18)).point(lambda v: v * 7 // 10))
-            bg.paste(fg, (x, y), fg.getchannel('A') if fg.mode == 'RGBA' else None)
-        bg.save(out, 'WEBP', quality=88)
+            _place(_backdrop(W, H), board, .86, .82).save(out, 'WEBP', quality=88)
     return '/' + str(out.relative_to(pub))
