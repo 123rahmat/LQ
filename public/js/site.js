@@ -293,6 +293,6 @@ if(fine){var pend=null,ev=null;document.addEventListener('pointermove',function(
 /* links from the old one-page site (/#contact, /#process, /#dongle ...) */
 (function(){var h=decodeURIComponent(location.hash.slice(1));if(!h||h==='book'||document.getElementById(h)||document.getElementById('t-'+h))return;
 var p=location.pathname.replace(/\.html$/,'').replace(/\/index$/,'/');if(p!=='/')return;
-var map={services:'/services',product:'/services#product',embedded:'/services#embedded',pcb:'/services#pcb',build:'/services#build',solutions:'/services#solutions',process:'/process',faq:'/process#faq',about:'/about',contact:'/contact',portfolio:'/portfolio'};
-location.replace(map[h]||'/portfolio#'+h)})();
+var map={services:'/services',product:'/services#product',embedded:'/services#embedded',pcb:'/services#pcb',build:'/services#build',solutions:'/services#solutions',process:'/process',faq:'/process#faq',about:'/about',contact:'/contact',portfolio:'/services'};
+location.replace(map[h]||'/services#'+h)})();
 

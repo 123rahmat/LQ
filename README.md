@@ -8,15 +8,16 @@ Everything that gets published is in the `public/` folder. The pages are generat
 |---|---|
 | `src/site.html` | **The source**: every section, the header, footer, pop-ups and all styles, in one file |
 | `tools/build_pages.py` | Builds the pages and the stylesheet in `public/` from `src/site.html` |
-| `public/index.html`, `services.html`, `process.html`, `portfolio.html`, `about.html`, `contact.html` | The generated pages (`/`, `/services`, `/process`, `/portfolio`, `/about`, `/contact`): do not edit by hand |
+| `public/index.html`, `services.html`, `process.html`, `about.html`, `contact.html` | The generated pages (`/`, `/services`, `/process`, `/about`, `/contact`): do not edit by hand |
 | `public/assets/css/site-*.css` | The generated shared stylesheet |
-| `public/js/site.js` | All site behaviour: menu, pop-ups, portfolio, contact and booking forms, animations |
+| `public/js/site.js` | All site behaviour: menu, pop-ups, project cards, contact and booking forms, animations |
 | `public/assets/js/gsap-3.12.5.min.js` | Animation library (GSAP), served from your own site |
 | `public/assets/js/lenis-*.min.js` | Smooth scrolling on desktop (Lenis, MIT License) |
 | `public/assets/fonts/` | Self-hosted fonts: Sora, Plus Jakarta Sans, JetBrains Mono (SIL Open Font License) |
-| `public/assets/img/` | Logo and portfolio images |
+| `public/assets/img/` | Logo and project images |
 | `public/privacy.html` | Privacy notice (served at `/privacy`) |
 | `public/404.html` | Branded "page not found" page (Cloudflare uses it automatically) |
+| `public/_redirects` | Sends the old `/portfolio` address to `/services` |
 | `public/_headers` | Security headers (including a Content Security Policy) and caching rules |
 | `public/favicon.svg`, `apple-touch-icon.png`, `icon-512.png`, `site.webmanifest` | Browser and phone icons |
 | `public/og-image.jpg` | Preview image for WhatsApp, LinkedIn, Facebook, X |
@@ -73,10 +74,9 @@ and commit the files it writes in `public/`. The script builds:
 
 | Page | Contents |
 |---|---|
-| `/` | Hero, the three services, building the product, four featured projects, a short "How we work", call to action |
-| `/services` | Each service in full, building the product, what we can build, our toolkit |
+| `/` | Hero, what we do (the three services), how we build, how we work, four projects, who we are, call to action |
+| `/services` | Product design, embedded systems and PCB design, each with its own projects; building the product; what we can build |
 | `/process` | The six steps and the FAQ (with its Google FAQ data) |
-| `/portfolio` | Every project, grouped into Product design and PCB design |
 | `/about` | The studio |
 | `/contact` | Enquiry form, video call booking and direct contact |
 

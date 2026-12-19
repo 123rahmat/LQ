@@ -5,9 +5,8 @@ src/site.html is the single source: one long page that holds every section,
 the header, footer, pop-ups and styles. This script cuts it into pages:
 
   /            index.html      hero, what we do, how we build, how we work, our work, who we are
-  /services    services.html   each service, building, what we build
+  /services    services.html   each service with its own projects, building, what we build
   /process     process.html    the six steps and the FAQ
-  /portfolio   portfolio.html  every project, grouped
   /about       about.html      the studio
   /contact     contact.html    enquiry form, video call and direct contact
 
@@ -69,10 +68,10 @@ LD_FAQ = [x for x in ld if x['@type'] == 'FAQPage'][0]
 head = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '%%LD%%', head, flags=re.S)
 
 # ---------------------------------------------------------------- helpers
-PAGES = {'home': '/', 'services': '/services', 'process': '/process', 'portfolio': '/portfolio', 'about': '/about', 'contact': '/contact'}
+PAGES = {'home': '/', 'services': '/services', 'process': '/process', 'about': '/about', 'contact': '/contact'}
 ANCH = {'home': '/', 'services': '/services', 'product': '/services#product', 'embedded': '/services#embedded', 'pcb': '/services#pcb',
         'build': '/services#build', 'solutions': '/services#solutions', 'process': '/process', 'faq': '/process#faq',
-        'portfolio': '/portfolio', 'about': '/about', 'contact': '/contact'}
+        'portfolio': '/services', 'about': '/about', 'contact': '/contact'}
 
 def relink(html, ids, chrome=False):
     """Point #section links at the page that holds the section (keep in-page anchors)."""
@@ -177,6 +176,7 @@ byk = {re.search(r'data-open="([a-z0-9-]+)"', a).group(1): a for a in cards}
 feat = [byk[k] for k in ('aquarium-water-tester', 'wearable-band', 'esp32-development', 'battery-motor-control')]
 pfhead = pf[:g0].replace('  <!-- PF:HEAD -->\n', '').replace('  <!-- /PF:HEAD -->\n', '')
 pfhead = re.sub(r'(<h2>A few of the products and boards we have designed\.</h2>)<p>.*?</p>', r'\1', pfhead, flags=re.S)
+pfhead = re.sub(r'<a class="btn" href="/portfolio">.*?</a>', '<a class="btn" href="/services#product">Projects by service %s</a>' % ARROW, pfhead, count=1, flags=re.S)
 pf_home = pfhead + '  <div class="wcards">\n' + ''.join(wcard(a) for a in feat) + '  </div>\n </div>\n</section>\n'
 
 # home: hero without the points and the layer strip (the services section shows both)
@@ -226,6 +226,11 @@ out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Cust
 
 # ---------------------------------------------------------------- services
 svc_cards = dict(re.findall(r'<article class="glass hov svc rv-in" data-open="([a-z]+)" tabindex="0">(.*?)</article>', sec['SERVICES'], re.S))
+SVCWORK = {'product': ('smart-speaker', 'aquarium-water-tester', 'wearable-band', 'bacteria-tester', 'smart-pill-dispenser',
+                       'smt-splicing-tool', 'nema17-planetary-gearbox', 'nema23-gearbox'),
+           'embedded': ('dongle', 'nano-tracker'),
+           'pcb': ('esp32-development', 'pic18f-development', 'battery-motor-control')}
+assert sorted(sum(SVCWORK.values(), ())) == sorted(byk), 'every project belongs to exactly one service'
 SVCNAME = {'product': 'Product design and development', 'embedded': 'Embedded systems and firmware', 'pcb': 'PCB design and electronics'}
 parts = []
 for k in ('product', 'embedded', 'pcb'):
@@ -242,12 +247,14 @@ for k in ('product', 'embedded', 'pcb'):
     t = re.sub(r'<ul class="tags">.*?</ul>', '', t, count=1, flags=re.S)
     t = t.replace('<button type="button" class="btn-ghost" data-book>Book a video call</button>', '', 1)
     t = re.sub(r'\s*<h4>How we work on it</h4>\s*<div class="specs">.*?</div></div>', '', t, count=1, flags=re.S)
-    t = t.replace('<h4>Related projects</h4>', '<h3 class="sub">Related projects</h3>')
+    t = re.sub(r'<h4>Related projects</h4>\s*<div class="related">.*?</button></div>\s*(?:<p class="seeall">.*?</p>)?',
+               lambda m: '<h3 class="sub">Projects</h3>\n <div class="wcards three">\n%s </div>\n' % ''.join(wcard(byk[x]) for x in SVCWORK[k]),
+               t, count=1, flags=re.S)
     nb = re.search(r'<h4>Engineering notes</h4>\s*(<div class="nb">.*)$', t, re.S)
     if nb:
         title = re.search(r'<h5>(.*?)</h5>', nb.group(1)).group(1)
         t = t[:nb.start()] + ('<details class="notes glass"><summary><span><small>Engineering notes</small>%s</span></summary>%s</details>' % (title, nb.group(1).strip()))
-    t = t.replace('<div class="mtop">', '<div class="mtop rv-in">', 1).replace('<div class="related">', '<div class="related rv-in">', 1)
+    t = t.replace('<div class="mtop">', '<div class="mtop rv-in">', 1)
     parts.append('<section class="sec svcd" id="%s">\n <div class="wrap">\n%s\n </div>\n</section>\n' % (k, t.strip()))
 jump = ('  <nav class="pjump" aria-label="Services"><a href="#product">Product design</a><a href="#embedded">Embedded systems</a>'
         '<a href="#pcb">PCB design</a><a href="#build">Product building</a><a href="#solutions">What we build</a></nav>\n')
@@ -264,22 +271,6 @@ process = (phero('process', 'How we work', 'How we work', plead.group(1), plead.
 out.append(page('process', process, 'How we work | Linqore',
                 'How Linqore runs a hardware project: feasibility report, CAD, firmware, PCB design, then build, test and delivery, with a checkpoint you approve at every step. Answers to common questions.',
                 ld=[LD_FAQ], crumb='How we work'))
-
-# ---------------------------------------------------------------- portfolio
-prod = [a for a in cards if 'data-cat="product"' in a]
-pcb = [a for a in cards if 'data-cat="product"' not in a]
-pjump = '  <nav class="pjump" aria-label="Portfolio sections"><a href="#pf-product">Product design (%d)</a><a href="#pf-pcb">PCB design (%d)</a></nav>\n' % (len(prod), len(pcb))
-groups = ('<section class="sec" id="portfolio">\n <div class="wrap">\n'
-          '  <div class="pgroup rv-in" id="pf-product"><h2>Product design</h2><p>Complete products and mechanisms: enclosures, assemblies and the electronics inside, designed together in SOLIDWORKS.</p></div>\n'
-          '  <div class="wcards three">\n%s  </div>\n'
-          '  <div class="pgroup rv-in" id="pf-pcb"><h2>PCB design &amp; embedded boards</h2><p>Circuit boards laid out layer by layer and ready for fabrication, with the firmware for the microcontroller on board.</p></div>\n'
-          '  <div class="wcards three">\n%s  </div>\n </div>\n</section>\n') % (''.join(wcard(a) for a in prod), ''.join(wcard(a) for a in pcb))
-portfolio = (phero('portfolio', 'Portfolio', 'Portfolio', 'Products and boards we have designed.',
-                   'Every project below is our own design work. Open any one for the design highlights and more views.', pjump)
-             + groups + QUOTE)
-out.append(page('portfolio', portfolio, 'Portfolio | Linqore',
-                'Linqore portfolio: product design, embedded systems and PCB design projects, from complete products and mechanisms to custom circuit boards.',
-                crumb='Portfolio'))
 
 # ---------------------------------------------------------------- about
 about = re.sub(r'\s*<div class="eyebrow">About Linqore</div>\s*<h2>.*?</h2>', '', sec['ABOUT'], count=1, flags=re.S)
