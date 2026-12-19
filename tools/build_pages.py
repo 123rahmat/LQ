@@ -202,6 +202,7 @@ def section(id_, eyebrow, h2, tiles, n, extra=''):
 
 import sys
 sys.path.insert(0, str(BASE / 'tools'))
+from cutout import cut
 from PIL import Image
 def edge(src):
     """Average colour of a picture's border, and whether that border is plain (so the whole picture can sit on it)."""
@@ -213,11 +214,19 @@ def edge(src):
     sd = (sum((v - mean) ** 2 for v in lum) / len(lum)) ** .5
     return '#%02x%02x%02x' % tuple(sum(c[i] for c in px) // len(px) for i in range(3)), sd < 22
 def cutout(img_html):
-    """Products keep their own original picture and background, all shown in the same 16:10 frame
-    (a wider picture sits on its own edge colour, so nothing is cropped)."""
-    src = re.search(r'src="([^"]+)"', img_html).group(1)
-    col, _ = edge(src)
-    return 'art photo', 'style="--bgc:%s"' % col, img_html
+    """Products on the site's own background: swap each picture for its cut-out (the hover view is dropped if it has none)."""
+    imgs = re.findall(r'<img [^>]*>', img_html)
+    srcs = [re.search(r'src="([^"]+)"', i).group(1) for i in imgs]
+    cuts = [cut(PUB, x) for x in srcs]
+    if not cuts[0]:
+        return '', '', img_html
+    out = ''
+    for i, c in zip(imgs, cuts):
+        if c:
+            out += re.sub(r' (?:width|height)="\d+"', '', i.replace('src="%s"' % re.search(r'src="([^"]+)"', i).group(1), 'src="%s"' % c))
+    w, h = Image.open(PUB / cuts[0].lstrip('/')).size   # frame shaped to the product: tall, wide or square
+    shape = ' tall' if w / h < .85 else ' wide' if w / h > 1.5 else ''
+    return 'art cut' + shape, '', out
 def framed(img_html):
     """Media class and style: plain backgrounds show the whole picture on a matching fill."""
     src = re.search(r'src="([^"]+)"', img_html).group(1)
@@ -300,11 +309,7 @@ home_who = section('who', 'Who we are', 'Why teams build with us.',
 whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="tiles t5">\n%s  </div>\n </div>\n</section>\n') % ''.join(
     tile(icon(WHOI[i]), WHOK[i], b_, mcls='art ico', over=d_) for i, (b_, d_) in enumerate(trustfull))
 
-# each thing is said once: the home page shows what we do, then opens the doors to who we are and how we work
-home_doors = section('more', 'Who we are · How we work', 'One studio, from idea to product.',
-                     [tile(icon(WHOI[4]), 'Who we are', 'About Linqore', href='/about', mcls='art ico', over='The engineers behind every layer, based in Islamabad.'),
-                      tile(icon(STEPI[0]), 'How we work', 'Our process', href='/process', mcls='art ico', over='Six steps, each closing with a checkpoint you approve.')], 3)
-home = hero_home + home_svc + home_doors + QUOTE
+home = hero_home + home_who + home_svc + home_steps + home_work + QUOTE
 out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Custom PCB Design',
             'Product design, embedded firmware and custom PCB design, then we build the working product: 3D-printed parts, assembled boards and the complete device, shipped worldwide from Islamabad.',
             ld=[LD_ORG], gsap=True)]
@@ -370,7 +375,6 @@ out.append(page('process', process, 'How we work | Linqore',
 about = re.sub(r'\s*<div class="eyebrow">About Linqore</div>\s*<h2>.*?</h2>', '', sec['ABOUT'], count=1, flags=re.S)
 about = about.replace('<div class="story" style="margin-top:22px">', '<div class="story">', 1)
 about = re.sub(r'\s*<aside class="glass glance rv-in".*?</aside>', '', about, count=1, flags=re.S)   # the story and the cards say it all
-about = about.replace('Linqore is a hardware engineering studio based in <strong>Islamabad, Pakistan</strong>. ', '', 1)
 about_page = (phero('about', 'About us', 'About Linqore', 'Engineers in Islamabad who think in layers.',
                     'A hardware engineering studio that designs the enclosure, firmware and circuit board of your product together, then builds the working product and ships it to you, wherever you are.')
               + about + whosec + QUOTE)
