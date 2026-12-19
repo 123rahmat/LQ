@@ -161,7 +161,7 @@ cards = re.findall(r'   <article .*?</article>\n', sec['PORTFOLIO'], re.S)
 # a picture or icon on top, a short label and a name, and one Explore button top left of the picture
 GO = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" '
       'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-def tile(media, kicker, title, href=None, open_=None, mcls='', mattr='', label='Explore', desc='', foot='', over=''):
+def tile(media, kicker, title, href=None, open_=None, mcls='', mattr='', label='Explore', desc='', foot='', over=None):
     if href:
         tag, attr = 'a', ' href="%s"' % href
     elif open_:
@@ -169,21 +169,27 @@ def tile(media, kicker, title, href=None, open_=None, mcls='', mattr='', label='
     else:
         tag, attr = 'div', ''
     xp = '<span class="xp" aria-hidden="true">%s<em>%s</em></span>' % (GO, label) if tag != 'div' else ''
-    if over:   # everything inside the picture: label, name and one short line
-        return ('   <%s class="glass hov tile over rv-in"%s>\n'
-                '    <div class="media%s"%s>%s%s<div class="cap"><span class="k">%s</span><h3>%s</h3><p>%s</p></div></div>\n   </%s>\n') % (
-            tag, attr, (' ' + mcls) if mcls else '', (' ' + mattr) if mattr else '', media, xp, kicker, title, over, tag)
+    if over is not None:   # everything inside the picture: label, name and one short line
+        return ('   <%s class="glass hov tile over%s rv-in"%s>\n'
+                '    <div class="media%s"%s>%s%s<div class="cap">%s<h3>%s</h3>%s%s</div></div>\n   </%s>\n') % (
+            tag, '' if tag != 'div' else ' info', attr, (' ' + mcls) if mcls else '', (' ' + mattr) if mattr else '', media, xp,
+            '<span class="k">%s</span>' % kicker if kicker else '', title,
+            '<p>%s</p>' % over if over else '', '<span class="ft">%s</span>' % foot if foot else '', tag)
     body = ('<p>%s</p>' % desc if desc else '') + ('<span class="ft">%s</span>' % foot if foot else '')
     return ('   <%s class="glass hov tile%s rv-in"%s>\n'
             '    <div class="media%s"%s>%s%s</div>\n'
             '    <div class="bd"><span class="k">%s</span><h3>%s</h3>%s</div>\n   </%s>\n') % (
         tag, ' info' if body else '', attr, (' ' + mcls) if mcls else '', (' ' + mattr) if mattr else '', media, xp, kicker, title, body, tag)
+def first(text):
+    m = re.match(r'(.+?[.!?])(\s|$)', text.strip(), re.S)
+    return m.group(1) if m else text
 def sol_tiles(html, media=None):
     """Icon cards from the build and solutions sections (icon, first tags as label, name, one line)."""
     out = []
     for i, (svg, name, desc, tags) in enumerate(re.findall(r'<div class="glass hov sol rv-in"><i>(<svg.*?</svg>)</i><b>(.*?)</b><p>(.*?)</p><small>(.*?)</small></div>', html, re.S)):
         m = media[i] if media else svg.replace('<svg ', '<svg class="i" ', 1)
-        out.append(tile(m, ' · '.join(tags.split(' · ')[:2]), name, mcls='' if media else 'art ico', desc=desc))
+        mc, ma = framed(m) if media else ('art ico', '')
+        out.append(tile(m, ' · '.join(tags.split(' · ')[:2]), name, mcls=mc, mattr=ma, over=first(desc)))
     return out
 def icon(paths, num=''):
     return ('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
@@ -194,6 +200,22 @@ def section(id_, eyebrow, h2, tiles, n, extra=''):
     return ('<section class="sec" id="%s">\n <div class="wrap">\n%s%s  <div class="tiles t%d">\n%s  </div>\n </div>\n</section>\n') % (
         id_, shead(eyebrow, h2), extra, n, ''.join(tiles))
 
+from PIL import Image
+def edge(src):
+    """Average colour of a picture's border, and whether that border is plain (so the whole picture can sit on it)."""
+    im = Image.open(PUB / src.lstrip('/')).convert('RGB')
+    w, h = im.size
+    px = [im.getpixel((x, y)) for x in range(0, w, 8) for y in (1, h - 2)] + [im.getpixel((x, y)) for y in range(0, h, 8) for x in (1, w - 2)]
+    lum = [sum(c) / 3 for c in px]
+    mean = sum(lum) / len(lum)
+    sd = (sum((v - mean) ** 2 for v in lum) / len(lum)) ** .5
+    return '#%02x%02x%02x' % tuple(sum(c[i] for c in px) // len(px) for i in range(3)), sd < 22
+def framed(img_html):
+    """Media class and style: plain backgrounds show the whole picture on a matching fill."""
+    src = re.search(r'src="([^"]+)"', img_html).group(1)
+    col, plain = edge(src)
+    light = sum(int(col[i:i + 2], 16) for i in (1, 3, 5)) / 3 > 128
+    return ('fit ' + ('lt' if light else 'dk'), 'style="--bgc:%s"' % col) if plain else ('', '')
 def wcard(a):
     key = re.search(r'data-open="([a-z0-9-]+)"', a).group(1)
     img = re.search(r'<img [^>]*class="v2"[^>]*>', a).group(0).replace(' class="v2"', '')
@@ -202,13 +224,15 @@ def wcard(a):
         img += alt.group(0).replace(' class="v3"', ' class="alt"')
     cat = re.search(r'<div class="cat">(.*?)</div>', a).group(1).split(' · ')[-1].replace(' & ', ' &amp; ')
     name = re.search(r'<h3>(.*?)</h3>', a).group(1)
-    return tile(img, cat, name, open_=key, label='View')
+    mc, ma = framed(img)
+    return tile(img, cat, name, open_=key, label='View', over='', mcls=mc, mattr=ma)
 byk = {re.search(r'data-open="([a-z0-9-]+)"', a).group(1): a for a in cards}
 def pic(k, alt):
     return '<img loading="lazy" decoding="async" width="1100" height="688" src="%s" alt="%s">' % (imgsrc[k], alt)
 
 # hero without the points and the layer strip (the cards below show both)
 hero_home = re.sub(r'\s*<ul class="pts">.*?</ul>', '', sec['HERO'], count=1, flags=re.S)
+hero_home = re.sub(r'\s*<span class="badge">.*?</span>', '', hero_home, count=1, flags=re.S)
 hero_home = re.sub(r'\s*<div class="wrap">\s*<ol class="hpath".*?</ol>\s*</div>', '', hero_home, count=1, flags=re.S)
 
 # 1 what we do: the three services
@@ -217,19 +241,14 @@ for k, num, layer, name, line in (('product', '01', 'The body', 'Product design'
                                   ('embedded', '02', 'The logic', 'Embedded systems', 'Firmware that reads sensors, drives outputs and connects.'),
                                   ('pcb', '03', 'The board', 'PCB design', 'Custom boards, checked and ready for fabrication.')):
     art = re.search(r'<article class="glass hov svc rv-in" data-open="%s".*?(<svg class="psvg".*?</svg>)' % k, sec['SERVICES'], re.S).group(1)
-    svc_t.append(tile(art, '%s<i></i>%s' % (num, layer), name, href='/services#%s' % k, mcls='art', mattr='data-orbit', over=line))
+    svc_t.append(tile(art, '', name, href='/services#%s' % k, mcls='art', mattr='data-orbit', over=line))
 home_svc = section('services', 'What we do', 'Three layers. One product.', svc_t, 3)
 
-# 2 how we build: the speaker going together, then what we deliver
+# pictures for the build cards on /services
 bvis = re.search(r'  <figure class="bvis rv-in">.*?</figure>\n', sec['BUILD'], re.S).group(0)
 BUILDPIC = [pic('nema23a', 'Gearbox housing designed for 3D printing'), pic('bat3d', 'Assembled battery charging and motor control board'),
             pic('pic3d', 'PIC18F development board'), pic('pilla', 'Smart pill dispenser, a complete product')]
-build_t = [tile(pic('nema23a', 'Gearbox housing designed for 3D printing'), 'Make', '3D-printed parts &amp; enclosures', href='/services#build'),
-           tile(pic('bat3d', 'Assembled battery charging and motor control board'), 'Assemble', 'PCB fabrication &amp; assembly', href='/services#build'),
-           tile(pic('pic3d', 'PIC18F development board'), 'Program', 'Programmed embedded boards', href='/services#build'),
-           tile(pic('pilla', 'Smart pill dispenser, a complete product'), 'Deliver', 'Complete working product', href='/services#build')]
-home_build = section('build', 'How we build', 'The engineers who design your product build it.', build_t, 4,
-                     '  <div class="bwide">\n' + bvis + '  </div>\n')
+
 
 # 3 how we work: the six steps
 STEPI = ['<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
@@ -238,10 +257,10 @@ STEPI = ['<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.
          '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="16" cy="8" r="1.6"/><path d="M9.6 8h4.8M8 9.6V14l2 2h4.4M16 9.6v4.8"/>',
          '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
          '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>']
-steps = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3>', sec['PROCESS'])
+steps = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3>.*?<b>CHECKPOINT:</b> (.*?)</div>', sec['PROCESS'], re.S)
 plead = re.search(r'<h2>(.*?)</h2><p>(.*?)</p>', sec['PROCESS'], re.S)
 home_steps = section('howwework', 'How we work', plead.group(1),
-                     [tile(icon(STEPI[i]), 'Step %s' % n, t_, href='/process', mcls='art ico') for i, (n, t_) in enumerate(steps)], 6)
+                     [tile(icon(STEPI[i]), 'Step %s' % n, t_, href='/process', mcls='art ico', over='You approve: ' + (c_[0].lower() + c_[1:] if c_[1:2].islower() else c_)) for i, (n, t_, c_) in enumerate(steps)], 6)
 
 # 4 our work: four projects (the speaker is already in the build section)
 home_work = section('portfolio', 'Our work', 'Products and boards we have designed.',
@@ -255,14 +274,13 @@ WHOI = ['<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 
         '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>']
 WHOK = ['Before we start', 'Your files', 'Response', 'Quality', 'Clients']
 tcards = re.findall(r'<div class="tcard">.*?</div></div>', sec['TRUST'])
-trust = re.findall(r'<div class="tcard"><i>(\d+)</i><div><b>(.*?)</b>', sec['TRUST'])
-home_who = section('who', 'Who we are', 'Engineers in Islamabad who think in layers.',
-                   [tile(icon(WHOI[i]), WHOK[i], b_, href='/about', mcls='art ico') for i, (n, b_) in enumerate(trust)], 5)
 trustfull = re.findall(r'<div class="tcard"><i>\d+</i><div><b>(.*?)</b><small>(.*?)</small>', sec['TRUST'])
+home_who = section('who', 'Who we are', 'Engineers in Islamabad who think in layers.',
+                   [tile(icon(WHOI[i]), WHOK[i], b_, href='/about', mcls='art ico', over=first(d_)) for i, (b_, d_) in enumerate(trustfull)], 5)
 whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="tiles t5">\n%s  </div>\n </div>\n</section>\n') % ''.join(
-    tile(icon(WHOI[i]), WHOK[i], b_, mcls='art ico', desc=d_) for i, (b_, d_) in enumerate(trustfull))
+    tile(icon(WHOI[i]), WHOK[i], b_, mcls='art ico', over=d_) for i, (b_, d_) in enumerate(trustfull))
 
-home = hero_home + home_svc + home_build + home_steps + home_work + home_who + QUOTE
+home = hero_home + home_who + home_svc + home_steps + home_work + QUOTE
 out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Custom PCB Design',
             'Product design, embedded firmware and custom PCB design, then we build the working product: 3D-printed parts, assembled boards and the complete device, shipped worldwide from Islamabad.',
             ld=[LD_ORG], gsap=True)]
@@ -317,7 +335,7 @@ out.append(page('services', services, 'Services | Linqore',
 # ---------------------------------------------------------------- process
 stepfull = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3><p>(.*?)</p><div class="out"><b>CHECKPOINT:</b> (.*?)</div>', sec['PROCESS'], re.S)
 proc_steps = ('<section class="sec" id="process">\n <div class="wrap">\n  <div class="tiles t6">\n%s  </div>\n </div>\n</section>\n') % ''.join(
-    tile(icon(STEPI[i]), 'Step %s' % n, t_, mcls='art ico', desc=d_, foot='Checkpoint: ' + c_) for i, (n, t_, d_, c_) in enumerate(stepfull))
+    tile(icon(STEPI[i]), 'Step %s' % n, t_, mcls='art ico', over=first(d_), foot='Checkpoint: ' + c_) for i, (n, t_, d_, c_) in enumerate(stepfull))
 process = (phero('process', 'How we work', 'How we work', plead.group(1), plead.group(2))
            + proc_steps + re.sub(r'<div class="faqhelp">.*?</div>(?=</aside>)', '', sec['FAQ'], count=1, flags=re.S) + QUOTE)
 out.append(page('process', process, 'How we work | Linqore',
@@ -327,7 +345,7 @@ out.append(page('process', process, 'How we work | Linqore',
 # ---------------------------------------------------------------- about
 about = re.sub(r'\s*<div class="eyebrow">About Linqore</div>\s*<h2>.*?</h2>', '', sec['ABOUT'], count=1, flags=re.S)
 about = about.replace('<div class="story" style="margin-top:22px">', '<div class="story">', 1)
-about = re.sub(r'\s*<div><dt>(?:Clients|You receive)</dt>.*?</div>', '', about)   # the cards below say both
+about = re.sub(r'\s*<aside class="glass glance rv-in".*?</aside>', '', about, count=1, flags=re.S)   # the story and the cards say it all
 about_page = (phero('about', 'About us', 'About Linqore', 'Engineers in Islamabad who think in layers.',
                     'A hardware engineering studio that designs the enclosure, firmware and circuit board of your product together, then builds the working product and ships it to you, wherever you are.')
               + about + whosec + QUOTE)
