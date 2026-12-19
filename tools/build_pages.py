@@ -309,7 +309,11 @@ home_who = section('who', 'Who we are', 'Why teams build with us.',
 whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="tiles t5">\n%s  </div>\n </div>\n</section>\n') % ''.join(
     tile(icon(WHOI[i]), WHOK[i], b_, mcls='art ico', over=d_) for i, (b_, d_) in enumerate(trustfull))
 
-home = hero_home + home_who + home_svc + home_steps + home_work + QUOTE
+# each thing is said once: the home page shows what we do, then opens the doors to who we are and how we work
+home_doors = section('more', 'Who we are · How we work', 'One studio, from idea to product.',
+                     [tile(icon(WHOI[4]), 'Who we are', 'About Linqore', href='/about', mcls='art ico', over='The engineers behind every layer, based in Islamabad.'),
+                      tile(icon(STEPI[0]), 'How we work', 'Our process', href='/process', mcls='art ico', over='Six steps, each closing with a checkpoint you approve.')], 3)
+home = hero_home + home_svc + home_doors + QUOTE
 out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Custom PCB Design',
             'Product design, embedded firmware and custom PCB design, then we build the working product: 3D-printed parts, assembled boards and the complete device, shipped worldwide from Islamabad.',
             ld=[LD_ORG], gsap=True)]

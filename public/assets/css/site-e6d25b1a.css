@@ -485,3 +485,7 @@ footer::before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;
 .tile.over .media.cut>img,.tile.over .media.cut>img.alt{left:10%;right:auto;width:80%;top:6%;height:58%}
 .tile.over .media.cut.tall>img,.tile.over .media.cut.tall>img.alt{left:12%;width:76%;top:5%;height:62%}
 .tile.over .media.cut.wide>img,.tile.over .media.cut.wide>img.alt{left:6%;width:88%;top:8%;height:54%}
+
+/* top glows fade out before the section ends, so nothing stops on a line */
+.hero::before,.phero::before{-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.phero::before{background:radial-gradient(ellipse 55% 75% at 50% 0%,rgba(40,150,255,.20),transparent 72%)}
