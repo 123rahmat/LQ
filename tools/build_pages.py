@@ -370,6 +370,7 @@ out.append(page('process', process, 'How we work | Linqore',
 about = re.sub(r'\s*<div class="eyebrow">About Linqore</div>\s*<h2>.*?</h2>', '', sec['ABOUT'], count=1, flags=re.S)
 about = about.replace('<div class="story" style="margin-top:22px">', '<div class="story">', 1)
 about = re.sub(r'\s*<aside class="glass glance rv-in".*?</aside>', '', about, count=1, flags=re.S)   # the story and the cards say it all
+about = about.replace('Linqore is a hardware engineering studio based in <strong>Islamabad, Pakistan</strong>. ', '', 1)
 about_page = (phero('about', 'About us', 'About Linqore', 'Engineers in Islamabad who think in layers.',
                     'A hardware engineering studio that designs the enclosure, firmware and circuit board of your product together, then builds the working product and ships it to you, wherever you are.')
               + about + whosec + QUOTE)
