@@ -269,3 +269,20 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 else if(!reduce)vs.forEach(play);
 document.addEventListener('visibilitychange',function(){vs.forEach(function(v){if(document.hidden)v.pause();else if(v.dataset.user!=='paused'&&v.getBoundingClientRect().top<innerHeight&&v.getBoundingClientRect().bottom>0&&v.offsetParent)play(v)})});
 })();
+
+/* Smooth scrolling (desktop pointer only), card spotlight and header progress */
+(function(){var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(pointer: fine)').matches,lenis=null,root=document.documentElement;
+if(window.Lenis&&fine&&!reduce){lenis=new Lenis({lerp:.1,wheelMultiplier:1,smoothWheel:true});window.__lenis=lenis;
+ (function raf(t){lenis.raf(t);requestAnimationFrame(raf)})(performance.now());
+ var locks=[].slice.call(document.querySelectorAll('.modal,#drawer'));
+ var sync=function(){var open=locks.some(function(el){return el.classList.contains('open')});open?lenis.stop():lenis.start()};
+ if(window.MutationObserver)locks.forEach(function(el){new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class']})});
+ document.addEventListener('click',function(e){if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey)return;var a=e.target.closest('a[href*="#"]');if(!a)return;
+  var u=new URL(a.href,location.href);if(u.pathname!==location.pathname||!u.hash||u.hash.length<2)return;var t=document.getElementById(decodeURIComponent(u.hash.slice(1)));
+  if(!t||t.tagName==='TEMPLATE')return;e.preventDefault();lenis.scrollTo(u.hash==='#home'?0:t,{duration:1.2});history.pushState(null,'',u.hash)});
+}
+var bar=document.querySelector('.sprog');
+if(bar){var tick=false,upd=function(){tick=false;var max=root.scrollHeight-innerHeight;bar.style.setProperty('--sp',max>0?Math.min(1,scrollY/max).toFixed(4):0)};
+ addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd()}
+if(fine){var pend=null,ev=null;document.addEventListener('pointermove',function(e){ev=e;if(pend)return;pend=requestAnimationFrame(function(){pend=null;var c=ev.target.closest&&ev.target.closest('.glass.hov');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true})}
+})();

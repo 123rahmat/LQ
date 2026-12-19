@@ -19,7 +19,7 @@ s = cut(s, '<!-- HERO -->', '<!-- PORTFOLIO -->')
 s = cut(s, '<!-- ABOUT -->', '<!-- CONTACT -->')
 # home-only scripts and structured data
 s = re.sub(r'<script type="application/ld\+json">.*?</script>\n', '', s, flags=re.S)
-s = s.replace('<script defer src="/assets/js/gsap-3.12.5.min.js"></script>\n', '')
+s = re.sub(r'<script defer src="/assets/js/gsap-[^"]+"></script>\n?', '', s)
 
 # meta for this page
 desc = 'Linqore portfolio: product design, embedded systems and PCB design projects, from complete products and mechanisms to custom circuit boards.'
