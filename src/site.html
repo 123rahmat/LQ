@@ -629,6 +629,16 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
  .tiles.t6{grid-template-columns:1fr!important}
  .tiles.t6 .tile .cap{text-align:center}
 }
+
+/* large monitors: the whole site scales up in proportion instead of sitting small in the middle */
+@media(min-width:1900px){body{--z:1.2;zoom:1.2}}
+@media(min-width:2300px){body{--z:1.4;zoom:1.4}}
+@media(min-width:3000px){body{--z:1.75;zoom:1.75}}
+@media(min-width:1900px){
+ .rig{max-height:max(420px,calc(100vh / var(--z) - 300px))!important}
+ .mbox{max-height:calc(90vh / var(--z))}
+ .bookframe iframe{height:min(calc(70vh / var(--z)),680px)}
+}
 </style>
 </head>
 <body>

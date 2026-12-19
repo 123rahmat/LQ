@@ -6,7 +6,7 @@ var d=document.documentElement,tx=innerWidth/2,ty=-600,x=tx,y=ty,run=false;
 function step(){x+=(tx-x)*.08;y+=(ty-y)*.08;d.style.setProperty('--mx',x.toFixed(1)+'px');d.style.setProperty('--my',y.toFixed(1)+'px');
 if(Math.abs(tx-x)>.5||Math.abs(ty-y)>.5)requestAnimationFrame(step);else run=false;}
 function go(){if(!run){run=true;requestAnimationFrame(step);}}
-addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;go();},{passive:true});
+addEventListener('pointermove',function(e){var z=parseFloat(getComputedStyle(document.body).zoom)||1;tx=e.clientX/z;ty=e.clientY/z;go();},{passive:true});
 document.addEventListener('pointerleave',function(){ty=-600;go();});})();
 (function(){
 (function(){var r=document.getElementById('rig');if(!r)return;var mq=matchMedia('all'); /* always the narrow framing; change the query to use the wide one on big screens */
@@ -296,7 +296,7 @@ if(window.Lenis&&fine&&!reduce){lenis=new Lenis({lerp:.1,wheelMultiplier:1,smoot
 var bar=document.querySelector('.sprog');
 if(bar){var tick=false,upd=function(){tick=false;var max=root.scrollHeight-innerHeight;bar.style.setProperty('--sp',max>0?Math.min(1,scrollY/max).toFixed(4):0)};
  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd()}
-if(fine){var pend=null,ev=null;document.addEventListener('pointermove',function(e){ev=e;if(pend)return;pend=requestAnimationFrame(function(){pend=null;var c=ev.target.closest&&ev.target.closest('.glass.hov');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true})}
+if(fine){var pend=null,ev=null;document.addEventListener('pointermove',function(e){ev=e;if(pend)return;pend=requestAnimationFrame(function(){pend=null;var c=ev.target.closest&&ev.target.closest('.glass.hov');if(!c)return;var r=c.getBoundingClientRect();var z=parseFloat(getComputedStyle(document.body).zoom)||1;c.style.setProperty('--mx',(ev.clientX-r.left)/z+'px');c.style.setProperty('--my',(ev.clientY-r.top)/z+'px')})},{passive:true})}
 })();
 
 /* links from the old one-page site (/#contact, /#process, /#dongle ...) */
