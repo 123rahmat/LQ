@@ -556,6 +556,16 @@ background:radial-gradient(closest-side,rgba(40,170,255,.28),transparent);z-inde
 /* no grid: a soft light drifts after the pointer */
 body::before{background-image:radial-gradient(520px circle at var(--mx,50%) var(--my,-600px),rgba(56,170,255,.18),rgba(30,120,255,.06) 40%,transparent 70%)!important;background-size:auto!important;
 -webkit-mask-image:none!important;mask-image:none!important}
+
+/* closing call without a panel: same eyebrow, heading and colours as every section */
+.quote .wrap{max-width:900px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+.quote .wrap::before{display:none!important}
+.quote{padding:120px 0!important}
+.quote blockquote{font-size:clamp(32px,4.3vw,54px)!important;line-height:1.08!important;letter-spacing:-.03em!important;font-weight:700;
+background:linear-gradient(180deg,#fff 42%,#9fe3ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.quote blockquote span{display:block;background:none!important;-webkit-background-clip:initial;color:inherit}
+.quote .cta{margin-top:40px}
+@media(max-width:700px){.quote{padding:80px 0!important}.quote .wrap{margin:0 auto!important;padding:0 20px!important}}
 </style>
 </head>
 <body>
