@@ -249,6 +249,18 @@ def pic(k, alt):
 hero_home = re.sub(r'\s*<ul class="pts">.*?</ul>', '', sec['HERO'], count=1, flags=re.S)
 hero_home = re.sub(r'\s*<span class="badge">.*?</span>', '', hero_home, count=1, flags=re.S)
 hero_home = re.sub(r'\s*<div class="wrap">\s*<ol class="hpath".*?</ol>\s*</div>', '', hero_home, count=1, flags=re.S)
+# cleaner hero: one eyebrow like every page, no ring or sparks, labels with the service icon and name only
+HCI = {'c1': '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+       'c2': '<rect x="7" y="7" width="10" height="10" rx="1.6"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+       'c3': '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="16" cy="8" r="1.6"/><path d="M9.6 8h4.8M8 9.6V14l2 2h4.4M16 9.6v4.8"/>'}
+hero_home = re.sub(r'<span class="hring"[^>]*></span>', '', hero_home)
+hero_home = re.sub(r'\s*<span class="spark"[^>]*></span>', '', hero_home)
+hero_home = re.sub(r'<small>[^<]*</small>', '', hero_home)
+hero_home = re.sub(r'<span class="hchip (c\d)" aria-hidden="true"><i></i>',
+                   lambda m: '<span class="hchip %s" aria-hidden="true"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg></i>' % (m.group(1), HCI[m.group(1)]), hero_home)
+hero_home = hero_home.replace('<h1>', '<div class="eyebrow">Hardware engineering studio</div>\n   <h1>', 1)
+hero_home = re.sub(r'(<p class="lead">).*?(</p>)', r'\1Enclosure, firmware and circuit board, engineered together by one team around your product’s core purpose, then built into a working product you can hold.\2', hero_home, count=1, flags=re.S)
+hero_home = re.sub(r'<div class="mq"', '<p class="mqh">Platforms and tools we work with</p><div class="mq"', hero_home, count=1)
 
 # 1 what we do: the three services
 svc_t = []
@@ -274,7 +286,7 @@ STEPI = ['<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.
          '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>']
 steps = re.findall(r'<div class="n">(\d+)</div><h3>(.*?)</h3>.*?<b>CHECKPOINT:</b> (.*?)</div>', sec['PROCESS'], re.S)
 plead = re.search(r'<h2>(.*?)</h2><p>(.*?)</p>', sec['PROCESS'], re.S)
-home_steps = section('howwework', 'How we work', plead.group(1),
+home_steps = section('howwework', 'How we work', 'Six steps. You approve each one.',
                      [tile(icon(STEPI[i]), 'Step %s' % n, t_, href='/process', mcls='art ico', over='You approve: ' + (c_[0].lower() + c_[1:] if c_[1:2].islower() else c_)) for i, (n, t_, c_) in enumerate(steps)], 6)
 
 # 4 our work: four projects (the speaker is already in the build section)
@@ -290,7 +302,7 @@ WHOI = ['<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 
 WHOK = ['Before we start', 'Your files', 'Response', 'Quality', 'Clients']
 tcards = re.findall(r'<div class="tcard">.*?</div></div>', sec['TRUST'])
 trustfull = re.findall(r'<div class="tcard"><i>\d+</i><div><b>(.*?)</b><small>(.*?)</small>', sec['TRUST'])
-home_who = section('who', 'Who we are', 'Engineers in Islamabad who think in layers.',
+home_who = section('who', 'Who we are', 'Why teams build with us.',
                    [tile(icon(WHOI[i]), WHOK[i], b_, href='/about', mcls='art ico', over=first(d_)) for i, (b_, d_) in enumerate(trustfull)], 5)
 whosec = ('<section class="sec" id="values">\n <div class="wrap">\n  <div class="tiles t5">\n%s  </div>\n </div>\n</section>\n') % ''.join(
     tile(icon(WHOI[i]), WHOK[i], b_, mcls='art ico', over=d_) for i, (b_, d_) in enumerate(trustfull))
