@@ -568,3 +568,18 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 .svcd h3.sub{text-align:center;margin:72px 0 26px;font-size:clamp(22px,2.2vw,28px)}
 .svcd .notes{max-width:860px;margin:56px auto 0}
 .svcd .ticks{border-top:0!important;padding-top:0!important}
+
+/* logo: fully white everywhere */
+.logo b,.logo small{color:#fff!important}
+.logo b::after{background:#fff!important;box-shadow:0 0 8px rgba(255,255,255,.6)}
+.logo img{filter:drop-shadow(0 0 8px rgba(255,255,255,.28))!important}
+
+/* logo: refined lockup */
+.logo{gap:13px}
+.logo img{width:38px;height:38px;filter:drop-shadow(0 0 10px rgba(120,180,255,.35))!important;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.logo:hover img{transform:rotate(90deg)}
+.logo span{display:flex;flex-direction:column;justify-content:center;line-height:1}
+.logo b{font-size:20px;font-weight:700;letter-spacing:.16em;line-height:1}
+.logo b::after{display:none!important}
+.logo small{display:block!important;font-size:9.5px!important;letter-spacing:.3em;margin-top:6px;opacity:.72}
+@media(max-width:600px){.logo small{display:none!important}.logo b{font-size:18px}}
