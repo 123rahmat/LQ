@@ -254,7 +254,7 @@ def wcard(a):
     return tile(img, cat, name, open_=key, label='View', over='', mcls=mc, mattr=ma)
 byk = {re.search(r'data-open="([a-z0-9-]+)"', a).group(1): a for a in cards}
 def pic(k, alt):
-    return '<img loading="lazy" decoding="async" width="1100" height="688" src="%s" alt="%s">' % (imgsrc[k], alt)
+    return '<img loading="lazy" decoding="async" width="1100" height="688" src="%s" alt="%s">' % (fit(PUB, _orig[k]) if k in BOARDS else imgsrc[k], alt)
 
 # hero without the points and the layer strip (the cards below show both)
 hero_home = re.sub(r'\s*<ul class="pts">.*?</ul>', '', sec['HERO'], count=1, flags=re.S)
