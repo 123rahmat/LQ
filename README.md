@@ -1,14 +1,18 @@
 # Linqore website
 
 Static site for Linqore (product design, embedded systems and PCB design), ready for **Cloudflare Workers**.
-There is no build step: everything that gets published is in the `public/` folder.
+Everything that gets published is in the `public/` folder. The pages are generated from one source file, `src/site.html` (see **Editing the pages** below).
 
 ## Folder layout
 | Path | Purpose |
 |---|---|
-| `public/index.html` | The website: page content, styles and the hero illustration |
+| `src/site.html` | **The source**: every section, the header, footer, pop-ups and all styles, in one file |
+| `tools/build_pages.py` | Builds the pages and the stylesheet in `public/` from `src/site.html` |
+| `public/index.html`, `services.html`, `process.html`, `portfolio.html`, `about.html`, `contact.html` | The generated pages (`/`, `/services`, `/process`, `/portfolio`, `/about`, `/contact`): do not edit by hand |
+| `public/assets/css/site-*.css` | The generated shared stylesheet |
 | `public/js/site.js` | All site behaviour: menu, pop-ups, portfolio, contact and booking forms, animations |
 | `public/assets/js/gsap-3.12.5.min.js` | Animation library (GSAP), served from your own site |
+| `public/assets/js/lenis-*.min.js` | Smooth scrolling on desktop (Lenis, MIT License) |
 | `public/assets/fonts/` | Self-hosted fonts: Sora, Plus Jakarta Sans, JetBrains Mono (SIL Open Font License) |
 | `public/assets/img/` | Logo and portfolio images |
 | `public/privacy.html` | Privacy notice (served at `/privacy`) |
@@ -37,13 +41,13 @@ npx wrangler deploy
 
 ## Using your own domain (for example linqore.com)
 1. In the Worker, open **Settings → Domains & Routes → Add → Custom domain** and follow the steps.
-2. Find and replace `https://lq.schoolsstudents.workers.dev` with your domain in `public/index.html`, `public/privacy.html`, `public/robots.txt` and `public/sitemap.xml`, then deploy again.
+2. Find and replace `https://lq.schoolsstudents.workers.dev` with your domain in `src/site.html`, `tools/build_pages.py`, `public/privacy.html`, `public/robots.txt` and `public/sitemap.xml`, then deploy again.
 3. Optional: in Cloudflare, add a redirect from `www` to the main domain (or the other way round) so there is only one address.
 
 ## Editing notes
 - **Booking calendar:** to embed a Cal.com calendar instead of the request form, set `BOOKING_URL` near the booking section of `public/js/site.js` (for example `'https://cal.com/linqore/consultation'`). Cal.com is already allowed by the security policy.
 - **Analytics:** Cloudflare Web Analytics can be turned on in the Cloudflare dashboard (**Analytics & Logs → Web Analytics**). The security policy already allows it. If you add any other outside service (Google Analytics, a chat widget, a form service), add its domain to the `Content-Security-Policy` line in `public/_headers`, or the browser will block it.
-- **Caching:** files under `/assets/` are cached by browsers for a year, so give a new file a new name when you change it (for example `gsap-3.13.0.min.js`, or a new image name). `index.html` and `js/site.js` are always re-checked, so edits to them show up straight away.
+- **Caching:** files under `/assets/` are cached by browsers for a year, so give a new file a new name when you change it (for example `gsap-3.13.0.min.js`, or a new image name). The pages and `js/site.js` are always re-checked, so edits to them show up straight away.
 - When you change the page, update `<lastmod>` in `public/sitemap.xml`.
 
 ## Test locally
@@ -57,12 +61,23 @@ This applies `_headers` and the 404 page exactly as Cloudflare does.
 - Create a free **Google Business Profile** for Linqore in Islamabad.
 - Test the share preview: paste your link into a WhatsApp chat to yourself.
 
-## Portfolio page
+## Editing the pages
 
-`public/portfolio.html` is generated from `public/index.html`, so the project cards and pop-ups are only ever edited in one place. After changing anything in `index.html`, run:
+All pages come from `src/site.html`, so a card, a pop-up or a style is only ever edited in one place. After changing it, run:
 
 ```bash
-python3 tools/build_portfolio.py
+python3 tools/build_pages.py
 ```
 
-The home page shows the first four project cards (two product designs, then two PCB boards). The portfolio page shows every card, grouped into Product design and PCB design.
+and commit the files it writes in `public/`. The script builds:
+
+| Page | Contents |
+|---|---|
+| `/` | Hero, the three services, building the product, four featured projects, a short "How we work", call to action |
+| `/services` | Each service in full, building the product, what we can build, our toolkit |
+| `/process` | The six steps and the FAQ (with its Google FAQ data) |
+| `/portfolio` | Every project, grouped into Product design and PCB design |
+| `/about` | The studio |
+| `/contact` | Enquiry form, video call booking and direct contact |
+
+The page titles, descriptions and headers for each page are set near the bottom of `tools/build_pages.py`. Old one-page links such as `/#contact` or `/#dongle` are sent to the matching new page automatically.

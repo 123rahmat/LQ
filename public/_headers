@@ -20,6 +20,27 @@
 /404.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/services
+  Cache-Control: public, max-age=0, must-revalidate
+
+/process
+  Cache-Control: public, max-age=0, must-revalidate
+
+/portfolio
+  Cache-Control: public, max-age=0, must-revalidate
+
+/about
+  Cache-Control: public, max-age=0, must-revalidate
+
+/contact
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Site script: edited by hand, so it is revalidated on every visit
 /js/*
   Cache-Control: public, max-age=0, must-revalidate

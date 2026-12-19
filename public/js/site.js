@@ -26,7 +26,7 @@ addEventListener('scroll',function(){if(!spyQueued){spyQueued=true;requestAnimat
 
 /* reveal on scroll */
 var els=$$('.rv-in');
-if('IntersectionObserver' in window&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(en,i){if(en.isIntersecting){en.target.style.transitionDelay=(i%3)*90+'ms';en.target.classList.add('vis');io.unobserve(en.target)}})},{threshold:.12});els.forEach(function(el){io.observe(el)})}
+if('IntersectionObserver' in window&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(en,i){if(en.isIntersecting){en.target.style.transitionDelay=(i%3)*90+'ms';en.target.classList.add('vis');io.unobserve(en.target)}})},{threshold:0,rootMargin:'0px 0px -10% 0px'});els.forEach(function(el){io.observe(el)})}
 else els.forEach(function(el){el.classList.add('vis')});
 
 
@@ -55,7 +55,7 @@ addEventListener('hashchange',function(){var h=location.hash.slice(1);if(h==='bo
 $$('#faqs details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)$$('#faqs details').forEach(function(o){if(o!==d)o.open=false})})});
 
 /* contact form -> email or WhatsApp, with a reference number and saved draft */
-var form=$('#cf'),ok=$('#ok'),via='mail',PHONE='923412010948',MAIL='rahmat.uetm.edu@gmail.com',KEY='lq-draft';
+var form=$('#cf')||document.createElement('form'),ok=$('#ok')||document.createElement('div'),via='mail',PHONE='923412010948',MAIL='rahmat.uetm.edu@gmail.com',KEY='lq-draft';
 $$('button[type=submit]',form).forEach(function(b){b.addEventListener('click',function(){via=b.dataset.via})});
 try{var dr=JSON.parse(localStorage.getItem(KEY)||'{}');Object.keys(dr).forEach(function(k){var el=form.elements[k];if(!el)return;if(el.type==='checkbox')el.checked=!!dr[k];else el.value=dr[k]})}catch(e){}
 form.addEventListener('input',function(e){var t=e.target;if(t.classList&&t.classList.contains('bad')&&t.value.trim()){t.classList.remove('bad');t.removeAttribute('aria-invalid');t.removeAttribute('aria-describedby')}try{var o={};['n','e','c','s','st','b','m'].forEach(function(k){o[k]=form.elements[k].value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}});
@@ -91,8 +91,11 @@ form.addEventListener('submit',function(e){e.preventDefault();var good=true;
 /* service buttons pre-select the matching service in the form */
 var svcMap={product:'Product design and development',embedded:'Embedded systems and firmware',pcb:'PCB design and electronics'},lastSvc=null;
 document.addEventListener('click',function(e){var o=e.target.closest('[data-open]');if(o&&svcMap[o.dataset.open])lastSvc=svcMap[o.dataset.open];else if(o&&o.dataset.cat)lastSvc=/product|mech/.test(o.dataset.cat)?svcMap.product:svcMap.pcb;
- if(e.target.closest('[data-close]')&&lastSvc){form.elements.s.value=lastSvc}
- var sv=e.target.closest('[data-svc]');if(sv)form.elements.s.value=sv.dataset.svc});
+ var sel=form.elements.s,sv=e.target.closest('[data-svc]'),want=sv?sv.dataset.svc:(e.target.closest('[data-close]')?lastSvc:null);
+ if(want&&sel){sel.value=want}
+ var go=e.target.closest('a[href]');if(want&&go&&!sel){var u=new URL(go.href,location.href);if(u.pathname.replace(/\.html$/,'')==='/contact'){u.searchParams.set('s',want);go.href=u.pathname+u.search+u.hash}}});
+/* service chosen on another page arrives as ?s= */
+(function(){var q;try{q=new URLSearchParams(location.search).get('s')}catch(e){}var sel=form.elements.s;if(!q||!sel)return;[].some.call(sel.options,function(o){if(o.value===q||o.text===q){sel.value=o.value;return true}})})();
 
 /* floating WhatsApp */
 var fab=$('#wafab'),wbtn=$('#wabtn'),wgo=$('#wago'),topic='a new product idea';
@@ -165,7 +168,7 @@ if(location.hash==='#book')openBook();
 (function(){
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!window.gsap||reduce)return;
-var K=2.6,rig=document.getElementById('rig'),stage=document.getElementById('stage');
+var K=2.6,rig=document.getElementById('rig'),stage=document.getElementById('stage');if(!rig||!stage)return;
 var parts=[].slice.call(rig.querySelectorAll('.part'));
 var Z=parts.map(function(p){return +p.dataset.z});
 var assembled=[0,32,34.2,38];
@@ -286,3 +289,10 @@ if(bar){var tick=false,upd=function(){tick=false;var max=root.scrollHeight-inner
  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd()}
 if(fine){var pend=null,ev=null;document.addEventListener('pointermove',function(e){ev=e;if(pend)return;pend=requestAnimationFrame(function(){pend=null;var c=ev.target.closest&&ev.target.closest('.glass.hov');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')})},{passive:true})}
 })();
+
+/* links from the old one-page site (/#contact, /#process, /#dongle ...) */
+(function(){var h=decodeURIComponent(location.hash.slice(1));if(!h||h==='book'||document.getElementById(h)||document.getElementById('t-'+h))return;
+var p=location.pathname.replace(/\.html$/,'').replace(/\/index$/,'/');if(p!=='/')return;
+var map={services:'/services',product:'/services#product',embedded:'/services#embedded',pcb:'/services#pcb',build:'/services#build',solutions:'/services#solutions',process:'/process',faq:'/process#faq',about:'/about',contact:'/contact',portfolio:'/portfolio'};
+location.replace(map[h]||'/portfolio#'+h)})();
+
