@@ -224,7 +224,9 @@ def cutout(img_html):
     for i, c in zip(imgs, cuts):
         if c:
             out += re.sub(r' (?:width|height)="\d+"', '', i.replace('src="%s"' % re.search(r'src="([^"]+)"', i).group(1), 'src="%s"' % c))
-    return 'art cut', '', out
+    w, h = Image.open(PUB / cuts[0].lstrip('/')).size   # frame shaped to the product: tall, wide or square
+    shape = ' tall' if w / h < .85 else ' wide' if w / h > 1.5 else ''
+    return 'art cut' + shape, '', out
 def framed(img_html):
     """Media class and style: plain backgrounds show the whole picture on a matching fill."""
     src = re.search(r'src="([^"]+)"', img_html).group(1)

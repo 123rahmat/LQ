@@ -514,6 +514,11 @@ footer::before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;
 
 .sec::before,.sec::after{display:none!important}
 @media(max-width:560px){.hero .eyebrow{font-size:10px;letter-spacing:.1em;padding:7px 12px}}
+
+/* each product fills its frame the same way, whatever its shape */
+.tile.over .media.cut>img,.tile.over .media.cut>img.alt{left:10%;right:auto;width:80%;top:6%;height:58%}
+.tile.over .media.cut.tall>img,.tile.over .media.cut.tall>img.alt{left:12%;width:76%;top:5%;height:62%}
+.tile.over .media.cut.wide>img,.tile.over .media.cut.wide>img.alt{left:6%;width:88%;top:8%;height:54%}
 </style>
 </head>
 <body>

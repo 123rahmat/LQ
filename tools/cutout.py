@@ -8,7 +8,7 @@ from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-VERSION = '6'          # change to remake every cut-out
+VERSION = '7'          # change to remake every cut-out
 MAG = (255, 0, 255)
 # renders whose background brightens towards the middle need a wider fill
 TUNE = {'smta': 72, 'nema23a': 64}
@@ -88,7 +88,7 @@ def cut(pub, src):
     rgba.putalpha(mask)
     box = mask.point(lambda v: 255 if v > 8 else 0).getbbox()
     if box:                                  # trim to the product, with a little air
-        pad = int(max(w, h) * 0.04)
+        pad = int(max(w, h) * 0.015)
         box = (max(0, box[0] - pad), max(0, box[1] - pad), min(w, box[2] + pad), min(h, box[3] + pad))
         rgba = rgba.crop(box)
     for old in path.parent.glob('%s-cut-*.webp' % path.stem.rsplit('-', 1)[0]):
