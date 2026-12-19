@@ -312,7 +312,7 @@ out = [page('home', home, 'Linqore | Product Design, Embedded Systems &amp; Cust
 svc_cards = dict(re.findall(r'<article class="glass hov svc rv-in" data-open="([a-z]+)" tabindex="0">(.*?)</article>', sec['SERVICES'], re.S))
 SVCWORK = {'product': ('smart-speaker', 'aquarium-water-tester', 'wearable-band', 'bacteria-tester', 'smart-pill-dispenser',
                        'smt-splicing-tool', 'nema17-planetary-gearbox', 'nema23-gearbox'),
-           'embedded': ('dongle', 'nano-tracker'),
+           'embedded': ('dongle', 'nano-tracker', 'stm32-round-display'),
            'pcb': ('esp32-development', 'pic18f-development', 'battery-motor-control')}
 assert sorted(sum(SVCWORK.values(), ())) == sorted(byk), 'every project belongs to exactly one service'
 SVCNAME = {'product': 'Product design and development', 'embedded': 'Embedded systems and firmware', 'pcb': 'PCB design and electronics'}

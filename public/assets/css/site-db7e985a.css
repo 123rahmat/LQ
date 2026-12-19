@@ -553,3 +553,18 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 .tile .media.photo>img.alt{left:14px!important;top:14px!important;width:calc(100% - 28px)!important;height:auto!important}
 .tile.over .media.photo .cap{position:static!important;padding:16px 6px 18px!important;margin-top:auto}
 .tile.over .media.photo .xp{top:22px;left:22px}
+
+/* services: each service told the same way as every other section, centred top to bottom */
+.svcd .mtop{display:flex!important;flex-direction:column-reverse;align-items:center;text-align:center;gap:8px;max-width:860px;margin:0 auto}
+.svcd .mtop>div:not(.art){display:flex;flex-direction:column;align-items:center}
+.svcd .mart{width:min(240px,60%);aspect-ratio:1/1;max-height:none;background:radial-gradient(circle at 50% 50%,rgba(56,160,255,.22),transparent 68%)!important;border:0!important;box-shadow:none!important}
+.svcd .mtop h2{margin:6px 0 16px;font-size:clamp(32px,4.3vw,54px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+.svcd .mtop .lead{max-width:680px;margin:0 auto 30px;font-size:18px}
+.svcd .lbl{margin-bottom:16px}
+.svcd .ticks{display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px;max-width:820px}
+.svcd .ticks li{padding:9px 16px 9px 34px!important;border-radius:999px;background:rgba(90,135,205,.14);border:1px solid rgba(160,205,255,.16);font-size:14px;color:#dbe6f7;position:relative;text-align:left}
+.svcd .ticks li::before{left:14px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
+.svcd .cta{justify-content:center;margin-top:32px}
+.svcd h3.sub{text-align:center;margin:72px 0 26px;font-size:clamp(22px,2.2vw,28px)}
+.svcd .notes{max-width:860px;margin:56px auto 0}
+.svcd .ticks{border-top:0!important;padding-top:0!important}
