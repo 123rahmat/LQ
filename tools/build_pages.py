@@ -56,6 +56,11 @@ for n in names:
 
 # card image sources, so pop-ups and service pages never depend on a card being on the page
 imgsrc = dict(re.findall(r'data-k="([^"]+)" src="([^"]+)"', src))
+# project windows show the whole board at its own shape (cards keep the filled version)
+_orig = dict(re.findall(r'data-k="([^"]+)" src="([^"]+)"', (BASE / 'src' / 'site.html').read_text(encoding='utf-8')))
+for _k in BOARDS:
+    if _k in _orig:
+        imgsrc[_k] = fit(PUB, _orig[_k], full=True)
 def resolve_refs(html):
     return re.sub(r'data-ref="([^"]+)" src=""', lambda m: 'data-ref="%s" src="%s"' % (m.group(1), imgsrc.get(m.group(1), '')), html)
 templates = {k: resolve_refs(v) for k, v in templates.items()}
