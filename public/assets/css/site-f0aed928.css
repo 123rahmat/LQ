@@ -519,7 +519,6 @@ background:radial-gradient(closest-side,rgba(40,170,255,.28),transparent);z-inde
 .quote .cta{margin-top:36px}
 @media(max-width:700px){.quote{padding:64px 0!important}.quote .wrap{padding:44px 22px 40px;border-radius:22px;margin:0 16px;width:auto}}
 
-/* background grid: quiet everywhere, bright around the pointer */
-body::before{background-image:linear-gradient(90deg,rgba(130,190,255,.16) 1px,transparent 1px),linear-gradient(rgba(130,190,255,.16) 1px,transparent 1px)!important;background-size:56px 56px!important;
--webkit-mask-image:radial-gradient(320px circle at var(--mx,50%) var(--my,-400px),#000,rgba(0,0,0,.5) 35%,transparent 75%),linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28))!important;
-mask-image:radial-gradient(320px circle at var(--mx,50%) var(--my,-400px),#000,rgba(0,0,0,.5) 35%,transparent 75%),linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28))!important}
+/* no grid: a soft light drifts after the pointer */
+body::before{background-image:radial-gradient(520px circle at var(--mx,50%) var(--my,-600px),rgba(56,170,255,.18),rgba(30,120,255,.06) 40%,transparent 70%)!important;background-size:auto!important;
+-webkit-mask-image:none!important;mask-image:none!important}

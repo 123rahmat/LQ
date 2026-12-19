@@ -1,10 +1,13 @@
 /* Linqore site script */
 
-/* grid spotlight follows the pointer (mouse only, not with reduced motion) */
+/* soft light drifts after the pointer (mouse only, not with reduced motion) */
 (function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var d=document.documentElement,x=0,y=0,q=false;
-addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;if(!q){q=true;requestAnimationFrame(function(){d.style.setProperty('--mx',x+'px');d.style.setProperty('--my',y+'px');q=false;});}},{passive:true});
-document.addEventListener('pointerleave',function(){d.style.setProperty('--my','-400px');});})();
+var d=document.documentElement,tx=innerWidth/2,ty=-600,x=tx,y=ty,run=false;
+function step(){x+=(tx-x)*.08;y+=(ty-y)*.08;d.style.setProperty('--mx',x.toFixed(1)+'px');d.style.setProperty('--my',y.toFixed(1)+'px');
+if(Math.abs(tx-x)>.5||Math.abs(ty-y)>.5)requestAnimationFrame(step);else run=false;}
+function go(){if(!run){run=true;requestAnimationFrame(step);}}
+addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;go();},{passive:true});
+document.addEventListener('pointerleave',function(){ty=-600;go();});})();
 (function(){
 (function(){var r=document.getElementById('rig');if(!r)return;var mq=matchMedia('all'); /* always the narrow framing; change the query to use the wide one on big screens */
 function set(){var c=mq.matches;r.setAttribute('viewBox',c?r.dataset.vbNarrow:r.dataset.vbWide);[].forEach.call(r.querySelectorAll('.svl'),function(l){l.firstElementChild.setAttribute('transform','translate('+(c?l.dataset.in:l.dataset.out)+' '+(c&&l.dataset.yin?l.dataset.yin:l.dataset.y)+')')})}set();(mq.addEventListener?mq.addEventListener('change',set):mq.addListener(set))})();
