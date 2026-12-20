@@ -148,11 +148,11 @@ function openBook(){
     '<div id="bk-ok" class="bk-ok" role="status"></div></form>';
    var f=$('#bkf'),v='mail',zs=$('#bk-z'),selDay=null,selSlot=null;
    zs.value=TZ&&[].some.call(zs.options,function(o){return o.value===TZ})?TZ:'Europe/London';
-   /* Linqore hours: Mon-Fri 9 am - 5 pm PKT (UTC+5, no daylight saving). Hourly calls 9:00 ... 16:00 PKT, at least 1 hour 30 minutes ahead, up to 60 days. */
+   /* Linqore hours: Mon-Fri 9 am - 5 pm PKT (UTC+5, no daylight saving). Hourly calls 9:00 ... 14:00 PKT, at least 1 hour 30 minutes ahead, up to 60 days. */
    function slots(){var out=[],now=Date.now()+1.5*3600e3,d0=new Date();d0.setUTCHours(0,0,0,0);
     for(var i=0;i<62;i++){var day=new Date(d0.getTime()+i*864e5),pkMid=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate())-5*3600e3,pkd=day.getUTCDay();
      if(pkd===0||pkd===6)continue;
-     for(var h=9;h<=16;h++){var t=pkMid+h*3600e3;if(t>now)out.push(t)}}return out}
+     for(var h=9;h<=14;h++){var t=pkMid+h*3600e3;if(t>now)out.push(t)}}return out}
    function fmt(t,o){return new Date(t).toLocaleString('en-GB',Object.assign({timeZone:zs.value},o))}
    function key(t){return new Date(t).toLocaleDateString('en-CA',{timeZone:zs.value,year:'numeric',month:'2-digit',day:'2-digit'})}
    function zname(){var o=zs.options[zs.selectedIndex];return o?o.text:zs.value}
@@ -166,7 +166,7 @@ function openBook(){
     var lastK=ks[ks.length-1]||todayK,fv=todayK.split('-'),lv=lastK.split('-');
     var minV=(+fv[0])*12+(+fv[1]-1),maxV=(+lv[0])*12+(+lv[1]-1),cur=view[0]*12+view[1];
     var d=new Date(all[0]+5*3600e3),pk9=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+4*3600e3;
-    $('#bk-hrs').innerHTML='We work Monday to Friday, 9 am – 5 pm Pakistan time. '+(zs.value==='Asia/Karachi'?'Calls start every hour from 9 am to 4 pm.':'For <b>'+esc(zname())+'</b> that is <b>'+hm2(pk9)+' – '+hm2(pk9+8*3600e3)+'</b> your time. The calendar and times below are in your local time.');
+    $('#bk-hrs').innerHTML='We work Monday to Friday, 9 am – 5 pm Pakistan time. '+(zs.value==='Asia/Karachi'?'Calls start every hour from 9 am to 2 pm.':'For <b>'+esc(zname())+'</b> that is <b>'+hm2(pk9)+' – '+hm2(pk9+8*3600e3)+'</b> your time. The calendar and times below are in your local time.');
     var first=new Date(Date.UTC(view[0],view[1],1)),lead=(first.getUTCDay()+6)%7,n=new Date(Date.UTC(view[0],view[1]+1,0)).getUTCDate(),h='';
     for(var i=0;i<lead;i++)h+='<span class="bk-c e"></span>';
     for(var dd=1;dd<=n;dd++){var k=view[0]+'-'+('0'+(view[1]+1)).slice(-2)+'-'+('0'+dd).slice(-2),wd=(lead+dd-1)%7,we=wd>4,on=!!free[k],full=!!days[k]&&!free[k],cls='bk-c'+(we?' we':'')+(k===todayK?' td':'')+(k===selDay?' on':'');
@@ -199,7 +199,7 @@ function openBook(){
     var token=res.d&&res.d.token,cancelUrl=res.d&&res.d.cancel;BOOKED[selSlot]=1;
     var nm=$('#bk-n').value.trim(),ce=$('#bk-e').value.trim(),tp=$('#bk-s').value,msg=$('#bk-m').value.trim(),end=selSlot+3600e3;
     var title='Zoom call: '+nm+' × Linqore ('+tp+')';
-    var desc='Zoom link: (paste your Zoom meeting link here)\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'')+(cancelUrl?'\n\nNeed to cancel? '+cancelUrl:'');
+    var desc='Zoom link: (paste your Zoom meeting link here)\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'')+(cancelUrl?'\n\n———\nCancel this Zoom call (any time, one click): '+cancelUrl:'');
     function z(t){return new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
     var g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+z(selSlot)+'/'+z(end)+'&details='+encodeURIComponent(desc)+'&add='+encodeURIComponent(MAIL)+'&location='+encodeURIComponent('Zoom');
     var o='https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title)+'&startdt='+encodeURIComponent(new Date(selSlot).toISOString())+'&enddt='+encodeURIComponent(new Date(end).toISOString())+'&body='+encodeURIComponent(desc)+'&to='+encodeURIComponent(MAIL)+'&location=Zoom';

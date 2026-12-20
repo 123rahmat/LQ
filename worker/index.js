@@ -6,7 +6,7 @@
 //   GET  /api/booking?t=&k=      -> { t, name } (for the cancel page)
 //   POST /api/book    { t, name, email, ref } -> { ok, token, cancel } | 409 taken
 //   POST /api/cancel  { t, token }                             -> { ok, found }
-// Booking rules match the site: Monday to Friday, hourly starts 9:00 to 16:00
+// Booking rules match the site: Monday to Friday, hourly starts 9:00 to 14:00
 // Pakistan time (UTC+5, no daylight saving), at least 1 hour 30 minutes ahead, up to 62 days.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -19,7 +19,7 @@ const clip = (v, n) => String(v || '').trim().slice(0, n);
 function validSlot(t, now) {
   if (!Number.isInteger(t) || t % HOUR !== 0) return false;
   const p = new Date(t + PKT), h = p.getUTCHours(), d = p.getUTCDay();
-  if (d === 0 || d === 6 || h < 9 || h > 16) return false;
+  if (d === 0 || d === 6 || h < 9 || h > 14) return false;
   return t > now + 1.5 * HOUR - 10 * 60e3 && t < now + 62 * DAY;
 }
 
