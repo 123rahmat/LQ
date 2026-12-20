@@ -857,3 +857,21 @@ button.bk-c:hover{border-color:#12c8ff;background:rgba(18,200,255,.2)}
 .btn.hbook{gap:8px;white-space:nowrap}
 .btn.hbook .cam{width:18px;height:18px;flex:none}
 .drawer .btn.hbook{justify-content:center}
+
+/* booking: Zoom invite steps */
+.bk-ok .zsteps{display:grid;gap:12px}
+.zs-h{margin:0;font-size:14.5px;color:#dbe8fb}
+.zs{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px;border-radius:14px;border:1px solid rgba(18,200,255,.28);background:rgba(18,200,255,.07)}
+.zs .zn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#05203f;background:linear-gradient(180deg,#3fd0ff,#1e90ff)}
+.zs b{color:#f1f5f9}
+.zs p{margin:4px 0 10px;font-size:13.5px;line-height:1.55;color:#b6c4dc}
+.zs .acts{display:flex;flex-wrap:wrap;gap:8px}
+.zs-f{margin:2px 0 0;font-size:12.5px;color:#9fb0cc}
+#bk-go .btn{gap:9px;justify-content:center}#bk-go .cam{width:19px;height:19px}
+
+#bk-go[hidden]{display:none!important}
+.bk-ok:has(.zsteps){background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.zs .acts .btn{color:#05203f!important}
+.zs .acts .btn-ghost,.zs .acts .copyb{color:#eaf2ff!important}
+.zs>div{min-width:0}
+@media(max-width:600px){.zs{grid-template-columns:28px 1fr;gap:10px;padding:12px}.zs .zn{width:28px;height:28px;font-size:13px}}
