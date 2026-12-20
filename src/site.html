@@ -694,12 +694,10 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 @media(min-width:0px){
  .srail{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,10px)}
  .srail.show{transform:translate(-50%,0)}
- .wafab{transition:bottom .5s cubic-bezier(.22,1,.36,1)}
- body:has(.srail.show) .wafab{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
 @media(max-width:600px){
- .srail{bottom:calc(12px + env(safe-area-inset-bottom))}
- body:has(.srail.show) .wafab{bottom:calc(62px + env(safe-area-inset-bottom))}
+ .srail{bottom:calc(14px + env(safe-area-inset-bottom));left:calc(50% - 30px)!important;max-width:calc(100% - 92px)!important}
+ .srail a{min-width:0}
 }
 
 /* one fluid size scale: every part shrinks smoothly from desktop to tablet to phone */
@@ -1060,11 +1058,16 @@ main #values.sec,main #process.sec+#faq.sec{padding-top:clamp(36px,4.5vw,64px)!i
 #portfolio .emore{margin-top:2px;background:linear-gradient(160deg,rgba(18,200,255,.10),rgba(30,120,255,.04));border-color:rgba(18,200,255,.22)}
 #portfolio .emore:hover{border-color:rgba(18,200,255,.5)}
 
-/* floating WhatsApp: bottom left on every page */
-.wafab{left:20px;right:auto!important;align-items:flex-start}
-.wacard{transform-origin:bottom left}
-.wabtn{transform-origin:bottom left}
-@media(max-width:600px){.wafab{left:14px}}
+/* phones: numbered markers ride on the hero parts; the layer strip below is the key */
+.hkey,.pmark{display:none}
+@media(max-width:700px){
+ .hchip{display:none!important}
+ .pmark{display:inline}
+ .hkey{display:grid;margin:14px auto 0}
+ .hkey li{opacity:1;animation:none}
+ .hkey b{width:24px;height:24px;display:grid;place-items:center;border:0;color:#06142e;background:linear-gradient(145deg,#3fd5ff,#1e78ff);box-shadow:0 0 0 4px rgba(18,200,255,.16),0 0 14px rgba(18,200,255,.55);font:800 12px/1 var(--disp)}
+ .hkey:before{bottom:11px}
+}
 </style>
 </head>
 <body>

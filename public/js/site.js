@@ -254,9 +254,15 @@ location.replace(map[h]||'/services#'+h)})();
 (function(){var r=document.querySelector('.srail');if(!r)return;var ind=document.createElement('span');ind.className='ind';ind.setAttribute('aria-hidden','true');r.insertBefore(ind,r.firstChild);var ls=[].slice.call(r.querySelectorAll('a')),hero=document.querySelector('.phero'),last=document.getElementById('pcb');
 function upd(){var h=innerHeight,show=true,cur=null;
 r.classList.toggle('show',show);ls.forEach(function(a){var s=document.getElementById(a.dataset.rail);if(s&&s.getBoundingClientRect().top<h*.45)cur=a});
+if(lock)cur=lock;
 ls.forEach(function(a){a.classList.toggle('on',a===cur);if(a===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-r.classList.toggle('has',!!cur);if(cur){ind.style.width=cur.offsetWidth+'px';ind.style.height=cur.offsetHeight+'px';ind.style.transform='translate('+cur.offsetLeft+'px,'+cur.offsetTop+'px)'}}
-var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(function(){t=0;upd()})},{passive:true});addEventListener('resize',upd);upd();})();
+var had=r.classList.contains('has');r.classList.toggle('has',!!cur);if(cur)place(cur,!had)}
+function place(a,jump){var rr=r.getBoundingClientRect(),ar=a.getBoundingClientRect(),x=ar.left-rr.left-r.clientLeft,y=ar.top-rr.top-r.clientTop;
+if(jump){ind.style.transition='none'}
+ind.style.width=ar.width+'px';ind.style.height=ar.height+'px';ind.style.transform='translate('+x+'px,'+y+'px)';
+if(jump){void ind.offsetWidth;ind.style.transition=''}}
+var lock=null,lt=0;ls.forEach(function(a){a.addEventListener('click',function(){lock=a;clearTimeout(lt);lt=setTimeout(function(){lock=null;upd()},1400);upd()})});
+var t=0;addEventListener('scroll',function(){if(lock){clearTimeout(lt);lt=setTimeout(function(){lock=null;upd()},200)}if(!t)t=requestAnimationFrame(function(){t=0;upd()})},{passive:true});addEventListener('resize',function(){var c=r.querySelector('a.on');if(c)place(c,true)});upd();})();
 
 /* show our working hours in the visitor's own local time */
 (function(){var els=document.querySelectorAll('[data-lhrs]');if(!els.length)return;try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tz||tz==='Asia/Karachi')return;
@@ -293,4 +299,23 @@ var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(funct
    else if(e.key.length===1&&/\S/.test(e.key)){var c=e.key.toLowerCase();for(var k=1;k<=L;k++){var i=(Math.max(act,0)+k)%L;if(sel.options[i].text.toLowerCase().indexOf(c)===0){o?mark(i):pick(i);break}}}});
   document.addEventListener('click',function(e){if(!w.contains(e.target))close()});
  });
+})();
+
+/* hero: small 1 2 3 markers placed on the lid, chip and board, inside each part so they move with it */
+(function(){
+  var rig=document.getElementById('rig');if(!rig)return;
+  var NS='http://www.w3.org/2000/svg',spec=[['p-lid','1','left'],['p-plate','2','right'],['p-pcb','3','left']];
+  spec.forEach(function(s){
+    var g=rig.querySelector('.'+s[0]);if(!g)return;
+    var pi=g.querySelector('.pi')||g,bb;try{bb=pi.getBBox()}catch(e){return}
+    var L=s[2]==='left',px=L?bb.x+14:bb.x+bb.width-8,py=bb.y+bb.height*(L?.42:.5),
+        mx=L?px-4:px+52,my=L?py-66:py-44;
+    var m=document.createElementNS(NS,'g');m.setAttribute('class','pmark');m.setAttribute('aria-hidden','true');
+    m.innerHTML='<line x1="'+mx+'" y1="'+my+'" x2="'+px+'" y2="'+py+'" stroke="#3fd5ff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>'+
+      '<circle cx="'+px+'" cy="'+py+'" r="9" fill="rgba(18,200,255,.25)"/><circle cx="'+px+'" cy="'+py+'" r="4.5" fill="#3fd5ff"/>'+
+      '<circle cx="'+mx+'" cy="'+my+'" r="24" fill="rgba(18,200,255,.16)"/><circle cx="'+mx+'" cy="'+my+'" r="17" fill="url(#pmg)"/>'+
+      '<text x="'+mx+'" y="'+(my+6.5)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#06142e" font-family="Plus Jakarta Sans,sans-serif">'+s[1]+'</text>';
+    g.appendChild(m);
+  });
+  if(!rig.querySelector('#pmg')){var d=document.createElementNS(NS,'defs');d.innerHTML='<linearGradient id="pmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd5ff"/><stop offset="1" stop-color="#1e78ff"/></linearGradient>';rig.insertBefore(d,rig.firstChild)}
 })();

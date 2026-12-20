@@ -259,7 +259,10 @@ def pic(k, alt):
 # hero without the points and the layer strip (the cards below show both)
 hero_home = re.sub(r'\s*<ul class="pts">.*?</ul>', '', sec['HERO'], count=1, flags=re.S)
 hero_home = re.sub(r'\s*<span class="badge">.*?</span>', '', hero_home, count=1, flags=re.S)
-hero_home = re.sub(r'\s*<div class="wrap">\s*<ol class="hpath".*?</ol>\s*</div>', '', hero_home, count=1, flags=re.S)
+# the layer strip stays only as the phone key: icon, name and a numbered dot on the dotted line
+_n = iter('123')
+hero_home = hero_home.replace('<ol class="hpath"', '<ol class="hpath hkey"', 1)
+hero_home = re.sub(r'<b></b></li>', lambda m: '<b>%s</b></li>' % next(_n), hero_home, count=3)
 # cleaner hero: one eyebrow like every page, no ring or sparks, labels with the service icon and name only
 HCI = {'c1': '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
        'c2': '<rect x="7" y="7" width="10" height="10" rx="1.6"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
