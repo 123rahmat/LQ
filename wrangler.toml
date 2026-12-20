@@ -1,12 +1,26 @@
-# Cloudflare Workers static site. Deploy with `npx wrangler deploy`
-# (this is what Cloudflare's Git builds run). The website lives in ./public.
+# Cloudflare Workers site. Deploy with `npx wrangler deploy`
+# (this is what Cloudflare's Git builds run). The website lives in ./public;
+# worker/index.js adds the small booking API under /api/.
 # "name" must match the name of the Worker in your Cloudflare dashboard.
 name = "lq"
+main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
 # Show public/404.html for unknown addresses, with a real 404 status
 not_found_handling = "404-page"
 # Serve /privacy from privacy.html
 html_handling = "auto-trailing-slash"
+# Only /api/ requests run the Worker code; every page is served directly
+run_worker_first = ["/api/*"]
+
+# Booked call times, shared by every visitor (one SQLite Durable Object)
+[[durable_objects.bindings]]
+name = "SLOTS"
+class_name = "Slots"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Slots"]

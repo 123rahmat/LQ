@@ -158,9 +158,10 @@ function openBook(){
    function zname(){var o=zs.options[zs.selectedIndex];return o?o.text:zs.value}
    function hm(t){return fmt(t,{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','')}
    function hm2(t){return fmt(t,{hour:'numeric',minute:'2-digit',hour12:true})}
+   var BOOKED={},lastLoad=0,flash='';function loadBooked(cb){fetch('/api/slots',{cache:'no-store'}).then(function(r){return r.ok?r.json():{booked:[]}}).then(function(d){BOOKED={};(d.booked||[]).forEach(function(t){BOOKED[t]=1});lastLoad=Date.now();cb()}).catch(function(){cb()})}
    var view=null,MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-   function render(){var all=slots(),days={};all.forEach(function(t){var k=key(t),d=new Date(k+'T00:00:00Z').getUTCDay();if(d===0||d===6)return;(days[k]=days[k]||[]).push(t)});
-    var ks=Object.keys(days).sort();if(selDay&&!days[selDay])selDay=null;
+   function render(){var all=slots(),days={},free={};all.forEach(function(t){var k=key(t),d=new Date(k+'T00:00:00Z').getUTCDay();if(d===0||d===6)return;(days[k]=days[k]||[]).push(t);if(!BOOKED[t])free[k]=1});if(selSlot&&BOOKED[selSlot])selSlot=null;
+    var ks=Object.keys(days).sort();if(selDay&&!free[selDay])selDay=null;
     var todayK=key(Date.now());if(!view){var b=(selDay||ks[0]||todayK).split('-');view=[+b[0],+b[1]-1]}
     var lastK=ks[ks.length-1]||todayK,fv=todayK.split('-'),lv=lastK.split('-');
     var minV=(+fv[0])*12+(+fv[1]-1),maxV=(+lv[0])*12+(+lv[1]-1),cur=view[0]*12+view[1];
@@ -168,21 +169,21 @@ function openBook(){
     $('#bk-hrs').innerHTML='We work Monday to Friday, 9 am – 5 pm Pakistan time. '+(zs.value==='Asia/Karachi'?'Calls start every hour from 9 am to 4 pm.':'For <b>'+esc(zname())+'</b> that is <b>'+hm2(pk9)+' – '+hm2(pk9+8*3600e3)+'</b> your time. The calendar and times below are in your local time.');
     var first=new Date(Date.UTC(view[0],view[1],1)),lead=(first.getUTCDay()+6)%7,n=new Date(Date.UTC(view[0],view[1]+1,0)).getUTCDate(),h='';
     for(var i=0;i<lead;i++)h+='<span class="bk-c e"></span>';
-    for(var dd=1;dd<=n;dd++){var k=view[0]+'-'+('0'+(view[1]+1)).slice(-2)+'-'+('0'+dd).slice(-2),wd=(lead+dd-1)%7,we=wd>4,on=!!days[k],cls='bk-c'+(we?' we':'')+(k===todayK?' td':'')+(k===selDay?' on':'');
-     h+=on?'<button type="button" class="'+cls+'" data-k="'+k+'" aria-pressed="'+(k===selDay)+'" aria-label="'+dd+' '+MN[view[1]]+'">'+dd+'</button>':'<span class="'+cls+' off" aria-disabled="true">'+dd+'</span>'}
+    for(var dd=1;dd<=n;dd++){var k=view[0]+'-'+('0'+(view[1]+1)).slice(-2)+'-'+('0'+dd).slice(-2),wd=(lead+dd-1)%7,we=wd>4,on=!!free[k],full=!!days[k]&&!free[k],cls='bk-c'+(we?' we':'')+(k===todayK?' td':'')+(k===selDay?' on':'');
+     h+=on?'<button type="button" class="'+cls+'" data-k="'+k+'" aria-pressed="'+(k===selDay)+'" aria-label="'+dd+' '+MN[view[1]]+'">'+dd+'</button>':'<span class="'+cls+' off'+(full?' full':'')+'" aria-disabled="true"'+(full?' title="Fully booked"':'')+'>'+dd+'</span>'}
     $('#bk-cal').innerHTML='<div class="bk-ch"><button type="button" class="bk-nav" data-m="-1" aria-label="Previous month"'+(cur<=minV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>'+MN[view[1]]+' '+view[0]+'</b><button type="button" class="bk-nav" data-m="1" aria-label="Next month"'+(cur>=maxV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
      '<div class="bk-g">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x,i){return '<span class="bk-wd'+(i>4?' we':'')+'">'+x+'</span>'}).join('')+h+'</div>'+
-     '<p class="bk-leg"><i class="a"></i>Available <i class="c"></i>Closed (Saturday, Sunday)</p>';
+     '<p class="bk-leg"><i class="a"></i>Available <i class="b"></i>Booked <i class="c"></i>Closed (Sat, Sun)</p>';
     var list=selDay?days[selDay]:[];if(selSlot&&list.indexOf(selSlot)<0)selSlot=null;
     var tw=$('#bk-tw');tw.hidden=!selDay;
     if(selDay){$('#bk-tl').textContent='2. Pick a time on '+fmt(list[0],{weekday:'long',day:'numeric',month:'long'})+' (your local time) *';
-     $('#bk-slots').innerHTML=list.map(function(t){return '<button type="button" aria-pressed="'+(t===selSlot)+'" class="bk-slot'+(t===selSlot?' on':'')+'" data-t="'+t+'">'+hm2(t)+'</button>'}).join('')}
-    var p=$('#bk-pk');if(selSlot){p.hidden=false;p.innerHTML='Your call: <b>'+fmt(selSlot,{weekday:'long',day:'numeric',month:'long'})+', '+hm2(selSlot)+'</b> your time'+(zs.value==='Asia/Karachi'?'':' · '+new Date(selSlot).toLocaleString('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'numeric',minute:'2-digit',hour12:true})+' in Islamabad')}else{p.hidden=true;p.innerHTML=''}}
-   render();
+     $('#bk-slots').innerHTML=list.map(function(t){return BOOKED[t]?'<span class="bk-slot off" aria-disabled="true">'+hm2(t)+'<small>Booked</small></span>':'<button type="button" aria-pressed="'+(t===selSlot)+'" class="bk-slot'+(t===selSlot?' on':'')+'" data-t="'+t+'">'+hm2(t)+'</button>'}).join('')}
+    var p=$('#bk-pk');if(selSlot){p.hidden=false;p.innerHTML='Your call: <b>'+fmt(selSlot,{weekday:'long',day:'numeric',month:'long'})+', '+hm2(selSlot)+'</b> your time'+(zs.value==='Asia/Karachi'?'':' · '+new Date(selSlot).toLocaleString('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'numeric',minute:'2-digit',hour12:true})+' in Islamabad')}else if(flash){p.hidden=false;p.innerHTML=flash}else{p.hidden=true;p.innerHTML=''}}
+   render();loadBooked(render);window.__bkRefresh=function(){if(Date.now()-lastLoad>15e3&&$('#bk-go')&&!$('#bk-go').hidden)loadBooked(render)};
    zs.addEventListener('change',function(){selDay=null;selSlot=null;view=null;render()});
    $('#bk-cal').addEventListener('click',function(e){var nv=e.target.closest('.bk-nav');if(nv&&!nv.disabled){var m=view[1]+(+nv.dataset.m);view=[view[0]+Math.floor(m/12),(m+12)%12];render();return}
     var x=e.target.closest('button.bk-c');if(!x)return;selDay=x.dataset.k;selSlot=null;render();$('#bk-cal').classList.remove('bad');var s=$('#bk-slots .bk-slot');if(s)s.focus({preventScroll:true});$('#bk-tw').scrollIntoView({block:'nearest',behavior:'smooth'})});
-   $('#bk-slots').addEventListener('click',function(e){var x=e.target.closest('.bk-slot');if(!x)return;selSlot=+x.dataset.t;render();$('#bk-go').hidden=false;$('#bk-ok').classList.remove('show');$('#bk-slots').classList.remove('bad')});
+   $('#bk-slots').addEventListener('click',function(e){var x=e.target.closest('button.bk-slot');if(!x)return;flash='';selSlot=+x.dataset.t;render();$('#bk-go').hidden=false;$('#bk-ok').classList.remove('show');$('#bk-slots').classList.remove('bad')});
    function when(){if(!selSlot)return null;var o={weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true};
     return {you:fmt(selSlot,o)+' ('+zname()+')',pk:new Date(selSlot).toLocaleString('en-GB',Object.assign({timeZone:'Asia/Karachi'},o))+' (Islamabad, PKT)'}}
    $$('button[type=submit]',f).forEach(function(x){x.addEventListener('click',function(){v=x.dataset.v})});
@@ -191,6 +192,11 @@ function openBook(){
     var em=$('#bk-e');if(em.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){em.classList.add('bad');ok=false}
     if(!selSlot){$(selDay?'#bk-slots':'#bk-cal').classList.add('bad');var p=$('#bk-pk');p.hidden=false;p.innerHTML='<span style="color:#fb7185">'+(selDay?'Please pick a time for the call.':'Please pick a date, then a time for the call.')+'</span>';ok=false}
     if(!ok){var fb=$('.bad',f);if(fb){if(fb.focus)fb.focus();fb.scrollIntoView({block:'center',behavior:'smooth'})}return}var w=when(),ref=refNo();
+    var gob=$('#bk-go button');if(gob.disabled)return;gob.disabled=true;var gol=gob.innerHTML;gob.textContent='Reserving your time…';
+    fetch('/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:selSlot,name:$('#bk-n').value.trim(),email:$('#bk-e').value.trim(),ref:ref})}).then(function(r){return r.json().then(function(d){return {s:r.status,d:d}},function(){return {s:r.status,d:{}}})},function(){return {s:0,d:{}}}).then(function(res){gob.disabled=false;gob.innerHTML=gol;
+    if(res.s===409||res.s===400&&res.d.error==='slot'){BOOKED[selSlot]=1;selSlot=null;flash='<span style="color:#fb7185">Sorry, that time was just booked by someone else. Please pick another time.</span>';render();loadBooked(render);$('#bk-cal').scrollIntoView({block:'center',behavior:'smooth'});return}
+    if(res.s===429){var p2=$('#bk-pk');p2.hidden=false;p2.innerHTML='<span style="color:#fb7185">You have already booked several calls today. Please message us on WhatsApp to arrange more.</span>';return}
+    var token=res.d&&res.d.token;BOOKED[selSlot]=1;
     var nm=$('#bk-n').value.trim(),ce=$('#bk-e').value.trim(),tp=$('#bk-s').value,msg=$('#bk-m').value.trim(),end=selSlot+3600e3;
     var title='Zoom call: '+nm+' × Linqore ('+tp+')';
     var desc='Zoom link: (paste your Zoom meeting link here)\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'');
@@ -203,14 +209,16 @@ function openBook(){
     $('#bk-ok').innerHTML='<div class="zsteps"><p class="zs-h"><b>Your time is ready:</b> '+esc(w.you)+'</p>'+
      '<div class="zs"><span class="zn">1</span><div><b>Create the meeting in your Zoom</b><p>Open Zoom, schedule a meeting for this time and copy its invite link.</p><div class="acts"><a class="btn btn-sm" href="https://zoom.us/meeting/schedule" target="_blank" rel="noopener">Open Zoom</a><button type="button" class="copyb" id="zs-cp">Copy meeting details</button></div></div></div>'+
      '<div class="zs"><span class="zn">2</span><div><b>Send the invite to us</b><p>Our email <b>'+MAIL+'</b> is already added. Paste your Zoom link into the invite and press Save / Send.</p><div class="acts"><a class="btn btn-sm" href="'+g+'" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-sm" href="'+o+'" target="_blank" rel="noopener">Outlook</a><a class="btn-ghost btn-sm" href="'+icsUrl+'" download="Linqore-call-'+ref+'.ics">Apple / other calendar</a></div></div></div>'+
-     '<p class="zs-f">We accept the invite by email and join at that time. Reference '+ref+'. Need to change the time? Just update the invite.</p></div>';
+     '<p class="zs-f">This time is now reserved for you and shown as booked to others. We accept the invite by email and join at that time. Reference '+ref+'.'+(token?' <button type="button" class="linkb" id="zs-x">Cancel this time</button>':'')+'</p></div>';
     $('#bk-ok').classList.add('show');$('#bk-ok').scrollIntoView({block:'nearest',behavior:'smooth'});
     $('#zs-cp').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(title+'\n'+w.you+'\nInvite: '+MAIL+'\n\n'+desc).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy failed'})});
+    var mine=selSlot;if(token&&$('#zs-x'))$('#zs-x').addEventListener('click',function(){fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:mine,token:token})}).finally(function(){delete BOOKED[mine];selSlot=null;$('#bk-ok').classList.remove('show');$('#bk-go').hidden=false;loadBooked(render)})});
+    });
    });
   }
   bnote.textContent='';
  }
- bookm.classList.add('open');document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';$('[data-bookclose]').focus();
+ if(window.__bkRefresh)window.__bkRefresh();bookm.classList.add('open');document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';$('[data-bookclose]').focus();
  if(fab)fab.classList.remove('open');
 }
 function closeBook(){bookm.classList.remove('open');document.body.style.overflow='';document.documentElement.style.overflow='';if(bookLast&&bookLast.focus)bookLast.focus()}
