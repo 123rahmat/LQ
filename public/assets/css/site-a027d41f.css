@@ -615,15 +615,23 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 #portfolio .emore small{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7fdcff}
 #portfolio .emore:hover .ec{transform:translateX(4px)}
 @media(max-width:1100px){
- #portfolio .tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))}
- #portfolio .emore{grid-column:1/-1;flex-direction:row;gap:14px;padding:14px 18px;min-height:0}
- #portfolio .emore .ec{width:42px;height:42px;order:2}
- #portfolio .emore small{order:1}
+ #portfolio .tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr)) 78px}
+ #portfolio .emore{grid-column:3;grid-row:1/3;padding:14px 4px;gap:16px}
+ #portfolio .emore b,#portfolio .emore small{writing-mode:vertical-rl;transform:rotate(180deg)}
+ #portfolio .emore b{font-size:15px;letter-spacing:.02em}
+ #portfolio .emore .ec{width:44px;height:44px}
 }
-@media(max-width:1100px){#portfolio .emore b{order:0}}
+@media(max-width:560px){
+ #portfolio .tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr)) 50px;gap:10px}
+ #portfolio .emore{padding:12px 2px;gap:12px;border-radius:16px}
+ #portfolio .emore .ec{width:34px;height:34px}
+ #portfolio .emore .ec svg{width:17px;height:17px}
+ #portfolio .emore b{font-size:13px}
+ #portfolio .emore small{font-size:9px}
+}
 
 /* services: side menu to jump between the three services */
-.srail{position:fixed;z-index:40;display:flex;gap:8px;padding:8px;border-radius:22px;background:rgba(10,22,52,.78);border:1px solid rgba(170,190,225,.18);box-shadow:0 18px 44px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+.srail{position:fixed;z-index:40;display:flex;gap:4px;padding:5px;border-radius:18px;background:rgba(10,22,52,.78);border:1px solid rgba(170,190,225,.18);box-shadow:0 18px 44px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
 .srail.show{opacity:1;pointer-events:auto}
 .srail a{display:flex;align-items:center;gap:10px;color:#cfdcf2;text-decoration:none;font:600 13px var(--disp);border-radius:15px;padding:6px 12px 6px 6px;white-space:nowrap;transition:background .2s,color .2s}
 .srail i{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#3fd5ff;background:rgba(18,200,255,.1);border:1px solid rgba(18,200,255,.3);transition:background .2s,border-color .2s}
@@ -651,3 +659,59 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 }
 .srail em{font-style:normal}
 @media(max-width:600px){.srail em{display:none}.srail a{padding-right:12px}}
+
+/* services menu: compact, with one highlight that glides to the current service */
+.srail{isolation:isolate}
+.srail a{position:relative;z-index:1;font-size:12.5px;padding:4px 12px 4px 4px;gap:8px;border-radius:13px;transition:color .35s}
+.srail i{width:28px;height:28px;border-radius:9px;transition:background .35s,border-color .35s,color .35s}
+.srail svg{width:15px;height:15px}
+.srail a.on{background:none}
+.srail .ind{position:absolute;z-index:0;left:0;top:0;border-radius:13px;background:rgba(18,200,255,.16);box-shadow:inset 0 0 0 1px rgba(18,200,255,.28);opacity:0;transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),opacity .3s;pointer-events:none}
+.srail.has .ind{opacity:1}
+@media(min-width:1361px){.srail a{padding:4px}.srail{gap:4px}}
+@media(max-width:1360px){.srail{top:82px}}
+@media(max-width:600px){
+ .srail{top:72px;gap:2px;padding:4px;border-radius:15px}
+ .srail a{font-size:11px;padding:3px 10px 3px 3px;gap:6px;border-radius:11px}
+ .srail i{width:24px;height:24px;border-radius:8px}
+ .srail svg{width:13px;height:13px}
+ .srail .ind{border-radius:11px}
+}
+@media(prefers-reduced-motion:reduce){.srail,.srail .ind{transition:none}}
+
+/* services menu on tablets and phones: docked at the bottom; the WhatsApp button lifts above it */
+@media(max-width:1360px){
+ .srail{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,10px)}
+ .srail.show{transform:translate(-50%,0)}
+ .wafab{transition:bottom .5s cubic-bezier(.22,1,.36,1)}
+ body:has(.srail.show) .wafab{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){
+ .srail{bottom:calc(12px + env(safe-area-inset-bottom))}
+ body:has(.srail.show) .wafab{bottom:calc(62px + env(safe-area-inset-bottom))}
+}
+
+/* one fluid size scale: every part shrinks smoothly from desktop to tablet to phone */
+.hero h1{font-size:clamp(33px,2.41vw + 27.3px,62px)!important}
+.phero h1{font-size:clamp(32px,2.6vw + 22.6px,62px)!important}
+main h2,.quote blockquote{font-size:clamp(27px,2.83vw + 17.8px,54px)!important}
+.hero .lead,.phero p,.svcd .lead{font-size:clamp(15.5px,.38vw + 14.1px,19px)!important}
+.btn,.btn-ghost{font-size:clamp(14px,.11vw + 13.6px,15px)!important;padding:clamp(12px,.33vw + 10.8px,15px) clamp(22px,.65vw + 19.7px,28px)!important}
+.btn.btn-sm{padding:10px 18px!important}
+main section.sec{padding-top:clamp(60px,4.9vw + 42px,104px)!important;padding-bottom:clamp(60px,4.9vw + 42px,104px)!important}
+.quote{padding-top:clamp(64px,6.1vw + 42px,120px)!important;padding-bottom:clamp(64px,6.1vw + 42px,120px)!important}
+.head{margin-bottom:clamp(26px,2vw + 19px,44px)}
+.logo b{font-size:clamp(17px,.44vw + 15.4px,21px)!important}
+.logo img{width:clamp(32px,.66vw + 29.6px,38px)!important;height:auto!important}
+footer a,footer li{font-size:clamp(14px,.22vw + 13.2px,16px)}
+.ticks li,.tags li{font-size:clamp(12.5px,.16vw + 11.9px,14px)!important}
+@media(max-width:600px){
+ .tile .cap{padding-left:12px;padding-right:12px}
+ .eyebrow{font-size:9.5px}
+}
+
+/* phones: service cards on the home page no longer tall and empty */
+@media(max-width:560px){
+ #services .tile.over .media:not(.ico){aspect-ratio:5/4!important}
+ #services .tile.over .media:not(.ico) img{object-fit:cover;object-position:50% 30%}
+}

@@ -307,8 +307,9 @@ location.replace(map[h]||'/services#'+h)})();
 
 
 /* services side menu: shows once past the page top, highlights the service in view */
-(function(){var r=document.querySelector('.srail');if(!r)return;var ls=[].slice.call(r.querySelectorAll('a')),hero=document.querySelector('.phero'),last=document.getElementById('pcb');
+(function(){var r=document.querySelector('.srail');if(!r)return;var ind=document.createElement('span');ind.className='ind';ind.setAttribute('aria-hidden','true');r.insertBefore(ind,r.firstChild);var ls=[].slice.call(r.querySelectorAll('a')),hero=document.querySelector('.phero'),last=document.getElementById('pcb');
 function upd(){var h=innerHeight,show=hero.getBoundingClientRect().bottom<h*.35&&last.getBoundingClientRect().bottom>h*.3,cur=null;
 r.classList.toggle('show',show);ls.forEach(function(a){var s=document.getElementById(a.dataset.rail);if(s&&s.getBoundingClientRect().top<h*.45)cur=a});
-ls.forEach(function(a){a.classList.toggle('on',a===cur);if(a===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+ls.forEach(function(a){a.classList.toggle('on',a===cur);if(a===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+r.classList.toggle('has',!!cur);if(cur){ind.style.width=cur.offsetWidth+'px';ind.style.height=cur.offsetHeight+'px';ind.style.transform='translate('+cur.offsetLeft+'px,'+cur.offsetTop+'px)'}}
 var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(function(){t=0;upd()})},{passive:true});addEventListener('resize',upd);upd();})();
