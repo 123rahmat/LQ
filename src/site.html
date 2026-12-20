@@ -983,6 +983,19 @@ button.bk-c:hover{border-color:#12c8ff;background:rgba(18,200,255,.2)}
 
 .dd-m .glass>a.ddall::after{display:inline!important}
 @media(max-width:1100px){.dd-m{width:540px!important;margin-left:-270px!important}}
+
+/* modern type: one clean font for every label, badge and kicker (no typewriter caps) */
+:root{--mono:var(--sans)}
+.mono,.eyebrow,.pill,.lbl,.gl-t,.tile small,.tile .k,.badge,.logo small,.notes summary small,.svcd .notes summary small{font-family:var(--sans)!important}
+.eyebrow,.pill,.badge{font-weight:600!important;letter-spacing:.08em!important}
+/* form labels: sentence case, calm */
+.fld label,.bkf label,.fld .lbl{font-family:var(--sans)!important;text-transform:none!important;letter-spacing:0!important;font-size:13.5px!important;font-weight:600!important;color:#d3ddef!important}
+.fhead .mono{font-weight:600;letter-spacing:.08em!important}
+.clist small{font-family:var(--sans)!important;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:600;color:#93a4c3!important}
+.gl-t{font-weight:600!important;letter-spacing:.08em!important}
+/* contact: no empty gap between the page title and the form */
+#contact.sec{padding-top:clamp(8px,2vw,24px)!important}
+#contact .wrap>.head{display:none}
 </style>
 </head>
 <body>
@@ -1084,7 +1097,7 @@ button.bk-c:hover{border-color:#12c8ff;background:rgba(18,200,255,.2)}
  <div class="wrap">
   <div class="tcard"><i>01</i><div><b>Scope agreed first</b><small>Deliverables and review points are set before work starts.</small></div></div>
   <div class="tcard"><i>02</i><div><b>You own every file</b><small>All design files are yours: CAD, firmware source and PCB.</small></div></div>
-  <div class="tcard"><i>03</i><div><b>Reply within 24 hours</b><small>Every enquiry gets a personal reply from an engineer, not a bot.</small></div></div>
+  <div class="tcard"><i>03</i><div><b>Reply within 1 working day</b><small>Every enquiry gets a personal reply from an engineer, not a bot.</small></div></div>
   <div class="tcard"><i>04</i><div><b>Reviewed at every layer</b><small>Design checks and code review before any file leaves our desk.</small></div></div>
   <div class="tcard"><i>05</i><div><b>Remote, worldwide</b><small>Clients in the USA, Canada, the UK, the EU and Australia, with finished hardware shipped to your door.</small></div></div>
  </div>
@@ -1370,7 +1383,7 @@ button.bk-c:hover{border-color:#12c8ff;background:rgba(18,200,255,.2)}
       <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><div><small>Email</small><a href="mailto:rahmat.uetm.edu@gmail.com">rahmat.uetm.edu@gmail.com</a></div></li>
       <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.9 1.2 1.2-3.7-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.8C5.1 9.9 10 5.2 16 5.2s10.9 4.7 10.9 10.6S22 26.3 16 26.3zm6-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></span><div><small>WhatsApp &amp; phone</small><a href="https://wa.me/923412010948" target="_blank" rel="noopener">+92 341 2010948</a></div></li>
       <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><small>Working hours</small><span>Monday to Friday, 9 am – 5 pm PKT<br>Saturday and Sunday closed<span class="lhrs" data-lhrs></span></span></div></li>
-      <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Islamabad, Pakistan</small><span id="pktnow">Pakistan Standard Time (UTC+5)</span></div></li>
+      <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div><small>Islamabad, Pakistan</small><span id="pktnow">Pakistan Standard Time (UTC+5)</span></div></li>
      </ul>
     </div>
    </aside>

@@ -949,3 +949,16 @@ button.bk-c:hover{border-color:#12c8ff;background:rgba(18,200,255,.2)}
 
 .dd-m .glass>a.ddall::after{display:inline!important}
 @media(max-width:1100px){.dd-m{width:540px!important;margin-left:-270px!important}}
+
+/* modern type: one clean font for every label, badge and kicker (no typewriter caps) */
+:root{--mono:var(--sans)}
+.mono,.eyebrow,.pill,.lbl,.gl-t,.tile small,.tile .k,.badge,.logo small,.notes summary small,.svcd .notes summary small{font-family:var(--sans)!important}
+.eyebrow,.pill,.badge{font-weight:600!important;letter-spacing:.08em!important}
+/* form labels: sentence case, calm */
+.fld label,.bkf label,.fld .lbl{font-family:var(--sans)!important;text-transform:none!important;letter-spacing:0!important;font-size:13.5px!important;font-weight:600!important;color:#d3ddef!important}
+.fhead .mono{font-weight:600;letter-spacing:.08em!important}
+.clist small{font-family:var(--sans)!important;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:600;color:#93a4c3!important}
+.gl-t{font-weight:600!important;letter-spacing:.08em!important}
+/* contact: no empty gap between the page title and the form */
+#contact.sec{padding-top:clamp(8px,2vw,24px)!important}
+#contact .wrap>.head{display:none}
