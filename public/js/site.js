@@ -101,7 +101,7 @@ form.addEventListener('submit',function(e){e.preventDefault();var good=true;
 var svcMap={product:'Product design and development',embedded:'Embedded systems and firmware',pcb:'PCB design and electronics'},lastSvc=null;
 document.addEventListener('click',function(e){var o=e.target.closest('[data-open]');if(o&&svcMap[o.dataset.open])lastSvc=svcMap[o.dataset.open];else if(o&&o.dataset.cat)lastSvc=/product|mech/.test(o.dataset.cat)?svcMap.product:svcMap.pcb;
  var sel=form.elements.s,sv=e.target.closest('[data-svc]'),want=sv?sv.dataset.svc:(e.target.closest('[data-close]')?lastSvc:null);
- if(want&&sel){sel.value=want}
+ if(want&&sel){sel.value=want;sel.dispatchEvent(new Event('change'))}
  var go=e.target.closest('a[href]');if(want&&go&&!sel){var u=new URL(go.href,location.href);if(u.pathname.replace(/\.html$/,'')==='/contact'){u.searchParams.set('s',want);go.href=u.pathname+u.search+u.hash}}});
 /* service chosen on another page arrives as ?s= */
 (function(){var q;try{q=new URLSearchParams(location.search).get('s')}catch(e){}var sel=form.elements.s;if(!q||!sel)return;[].some.call(sel.options,function(o){if(o.value===q||o.text===q){sel.value=o.value;return true}})})();
@@ -264,3 +264,33 @@ var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(funct
  var s='In your time ('+tz.split('/').pop().replace(/_/g,' ')+'): '+new Date(a).toLocaleTimeString('en-US',o)+' – '+new Date(a+8*3600e3).toLocaleTimeString('en-US',o);
  [].forEach.call(els,function(e){e.textContent=s})}catch(e){}})();
 
+
+
+/* modern dropdowns: replace the browser's plain select list with a styled, keyboard-friendly one (the real select stays for the form) */
+(function(){var CH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',n=0;
+ [].forEach.call(document.querySelectorAll('form select'),function(sel){if(sel.closest('.csel'))return;n++;
+  var w=document.createElement('div');w.className='csel';sel.parentNode.insertBefore(w,sel);w.appendChild(sel);sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  var lab=sel.id&&document.querySelector('label[for="'+sel.id+'"]'),b=document.createElement('button');b.type='button';b.className='csel-b';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');
+  var lid='csl'+n;if(lab){lab.id=lab.id||('cslab'+n);b.setAttribute('aria-labelledby',lab.id+' '+lid+'v');lab.addEventListener('click',function(e){e.preventDefault();b.focus()})}
+  b.innerHTML='<span id="'+lid+'v"></span>'+CH;w.appendChild(b);
+  var ul=document.createElement('ul');ul.className='csel-l';ul.id=lid;ul.setAttribute('role','listbox');ul.tabIndex=-1;if(lab)ul.setAttribute('aria-labelledby',lab.id);w.appendChild(ul);
+  var act=-1;
+  function build(){ul.innerHTML='';[].forEach.call(sel.options,function(o,i){var li=document.createElement('li');li.setAttribute('role','option');li.id=lid+'o'+i;li.textContent=o.text;li.setAttribute('aria-selected',i===sel.selectedIndex);ul.appendChild(li)});b.firstChild.textContent=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:''}
+  function mark(i){act=i;[].forEach.call(ul.children,function(li,k){li.classList.toggle('act',k===i)});if(ul.children[i]){ul.children[i].scrollIntoView({block:'nearest'});b.setAttribute('aria-activedescendant',ul.children[i].id)}}
+  function open(){document.querySelectorAll('.csel.open').forEach(function(x){if(x!==w)x.classList.remove('open')});w.classList.add('open');b.setAttribute('aria-expanded','true');mark(sel.selectedIndex)}
+  function close(){w.classList.remove('open');b.setAttribute('aria-expanded','false');b.removeAttribute('aria-activedescendant')}
+  function pick(i){if(i<0||i>=sel.options.length)return;sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));sel.dispatchEvent(new Event('input',{bubbles:true}));build();close();b.focus()}
+  build();sel.addEventListener('change',build);
+  b.addEventListener('click',function(){w.classList.contains('open')?close():open()});
+  ul.addEventListener('mousedown',function(e){e.preventDefault()});
+  ul.addEventListener('click',function(e){var li=e.target.closest('li');if(li)pick([].indexOf.call(ul.children,li))});
+  ul.addEventListener('mousemove',function(e){var li=e.target.closest('li');if(li)mark([].indexOf.call(ul.children,li))});
+  b.addEventListener('keydown',function(e){var o=w.classList.contains('open'),L=sel.options.length;
+   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!o){open();return}mark(Math.max(0,Math.min(L-1,act+(e.key==='ArrowDown'?1:-1))))}
+   else if(e.key==='Home'&&o){e.preventDefault();mark(0)}else if(e.key==='End'&&o){e.preventDefault();mark(L-1)}
+   else if((e.key==='Enter'||e.key===' ')&&o){e.preventDefault();pick(act)}
+   else if(e.key==='Escape'&&o){e.preventDefault();close()}else if(e.key==='Tab'&&o){close()}
+   else if(e.key.length===1&&/\S/.test(e.key)){var c=e.key.toLowerCase();for(var k=1;k<=L;k++){var i=(Math.max(act,0)+k)%L;if(sel.options[i].text.toLowerCase().indexOf(c)===0){o?mark(i):pick(i);break}}}});
+  document.addEventListener('click',function(e){if(!w.contains(e.target))close()});
+ });
+})();
