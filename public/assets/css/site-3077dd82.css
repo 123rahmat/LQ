@@ -640,14 +640,7 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 .srail a.on{background:rgba(18,200,255,.14);color:#fff}
 .srail a.on i{background:linear-gradient(145deg,#3fd5ff,#1e78ff);border-color:transparent;color:#06142e}
 .srail a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-@media(min-width:1361px){
- .srail{left:12px;top:50%;flex-direction:column;gap:6px;padding:5px;border-radius:18px;transform:translate(-12px,-50%)}
- .srail.show{transform:translate(0,-50%)}
- .srail a{position:relative;padding:4px;border-radius:13px}
- .srail a span{position:absolute;left:calc(100% + 14px);top:50%;transform:translate(-6px,-50%);padding:8px 12px;border-radius:11px;background:rgba(10,22,52,.94);border:1px solid rgba(170,190,225,.22);box-shadow:0 10px 30px -10px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
- .srail a:hover span,.srail a:focus-visible span{opacity:1;transform:translate(0,-50%)}
-}
-@media(max-width:1360px){
+@media(min-width:0px){
  .srail{left:50%;top:84px;transform:translate(-50%,-8px)}
  .srail.show{transform:translate(-50%,0)}
 }
@@ -668,8 +661,7 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 .srail a.on{background:none}
 .srail .ind{position:absolute;z-index:0;left:0;top:0;border-radius:13px;background:rgba(18,200,255,.16);box-shadow:inset 0 0 0 1px rgba(18,200,255,.28);opacity:0;transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),opacity .3s;pointer-events:none}
 .srail.has .ind{opacity:1}
-@media(min-width:1361px){.srail a{padding:4px}.srail{gap:4px}}
-@media(max-width:1360px){.srail{top:82px}}
+
 @media(max-width:600px){
  .srail{top:72px;gap:2px;padding:4px;border-radius:15px}
  .srail a{font-size:11px;padding:3px 10px 3px 3px;gap:6px;border-radius:11px}
@@ -679,8 +671,8 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 }
 @media(prefers-reduced-motion:reduce){.srail,.srail .ind{transition:none}}
 
-/* services menu on tablets and phones: docked at the bottom; the WhatsApp button lifts above it */
-@media(max-width:1360px){
+/* services menu: docked at the bottom on every screen; the WhatsApp button lifts above it */
+@media(min-width:0px){
  .srail{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,10px)}
  .srail.show{transform:translate(-50%,0)}
  .wafab{transition:bottom .5s cubic-bezier(.22,1,.36,1)}
@@ -715,3 +707,8 @@ footer a,footer li{font-size:clamp(14px,.22vw + 13.2px,16px)}
  #services .tile.over .media:not(.ico){aspect-ratio:5/4!important}
  #services .tile.over .media:not(.ico) img{object-fit:cover;object-position:50% 30%}
 }
+
+/* services menu stays visible on the whole page; the page ends with room for it */
+body:has(.srail) footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media(max-width:600px){body:has(.srail) footer{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
+@media(min-width:1361px){.srail a{font-size:13px;padding:5px 14px 5px 5px}.srail i{width:30px;height:30px}.srail svg{width:16px;height:16px}}
