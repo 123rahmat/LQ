@@ -853,3 +853,7 @@ button.bk-c:hover{border-color:#12c8ff;background:rgba(18,200,255,.2)}
 .bk-tw{animation:bkin .35s cubic-bezier(.22,1,.36,1)}
 @keyframes bkin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:700px){.bk-pick{grid-template-columns:minmax(0,1fr)}.bk-cal{max-width:none}.bk-tw .bk-slots{grid-template-columns:repeat(3,1fr)}}
+
+.btn.hbook{gap:8px;white-space:nowrap}
+.btn.hbook .cam{width:18px;height:18px;flex:none}
+.drawer .btn.hbook{justify-content:center}
