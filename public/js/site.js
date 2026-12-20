@@ -148,8 +148,8 @@ function openBook(){
     '<div id="bk-ok" class="bk-ok" role="status"></div></form>';
    var f=$('#bkf'),v='mail',zs=$('#bk-z'),selDay=null,selSlot=null;
    zs.value=TZ&&[].some.call(zs.options,function(o){return o.value===TZ})?TZ:'Europe/London';
-   /* Linqore hours: Mon-Fri 9 am - 5 pm PKT (UTC+5, no daylight saving). Hourly calls 9:00 ... 16:00 PKT, at least 3 hours ahead, up to 60 days. */
-   function slots(){var out=[],now=Date.now()+3*3600e3,d0=new Date();d0.setUTCHours(0,0,0,0);
+   /* Linqore hours: Mon-Fri 9 am - 5 pm PKT (UTC+5, no daylight saving). Hourly calls 9:00 ... 16:00 PKT, at least 1 hour 30 minutes ahead, up to 60 days. */
+   function slots(){var out=[],now=Date.now()+1.5*3600e3,d0=new Date();d0.setUTCHours(0,0,0,0);
     for(var i=0;i<62;i++){var day=new Date(d0.getTime()+i*864e5),pkMid=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate())-5*3600e3,pkd=day.getUTCDay();
      if(pkd===0||pkd===6)continue;
      for(var h=9;h<=16;h++){var t=pkMid+h*3600e3;if(t>now)out.push(t)}}return out}
@@ -196,10 +196,10 @@ function openBook(){
     fetch('/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:selSlot,name:$('#bk-n').value.trim(),email:$('#bk-e').value.trim(),ref:ref})}).then(function(r){return r.json().then(function(d){return {s:r.status,d:d}},function(){return {s:r.status,d:{}}})},function(){return {s:0,d:{}}}).then(function(res){gob.disabled=false;gob.innerHTML=gol;
     if(res.s===409||res.s===400&&res.d.error==='slot'){BOOKED[selSlot]=1;selSlot=null;flash='<span style="color:#fb7185">Sorry, that time was just booked by someone else. Please pick another time.</span>';render();loadBooked(render);$('#bk-cal').scrollIntoView({block:'center',behavior:'smooth'});return}
     if(res.s===429){var p2=$('#bk-pk');p2.hidden=false;p2.innerHTML='<span style="color:#fb7185">You have already booked several calls today. Please message us on WhatsApp to arrange more.</span>';return}
-    var token=res.d&&res.d.token;BOOKED[selSlot]=1;
+    var token=res.d&&res.d.token,cancelUrl=res.d&&res.d.cancel;BOOKED[selSlot]=1;
     var nm=$('#bk-n').value.trim(),ce=$('#bk-e').value.trim(),tp=$('#bk-s').value,msg=$('#bk-m').value.trim(),end=selSlot+3600e3;
     var title='Zoom call: '+nm+' × Linqore ('+tp+')';
-    var desc='Zoom link: (paste your Zoom meeting link here)\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'');
+    var desc='Zoom link: (paste your Zoom meeting link here)\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'')+(cancelUrl?'\n\nNeed to cancel? '+cancelUrl:'');
     function z(t){return new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
     var g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+z(selSlot)+'/'+z(end)+'&details='+encodeURIComponent(desc)+'&add='+encodeURIComponent(MAIL)+'&location='+encodeURIComponent('Zoom');
     var o='https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title)+'&startdt='+encodeURIComponent(new Date(selSlot).toISOString())+'&enddt='+encodeURIComponent(new Date(end).toISOString())+'&body='+encodeURIComponent(desc)+'&to='+encodeURIComponent(MAIL)+'&location=Zoom';
@@ -209,7 +209,7 @@ function openBook(){
     $('#bk-ok').innerHTML='<div class="zsteps"><p class="zs-h"><b>Your time is ready:</b> '+esc(w.you)+'</p>'+
      '<div class="zs"><span class="zn">1</span><div><b>Create the meeting in your Zoom</b><p>Open Zoom, schedule a meeting for this time and copy its invite link.</p><div class="acts"><a class="btn btn-sm" href="https://zoom.us/meeting/schedule" target="_blank" rel="noopener">Open Zoom</a><button type="button" class="copyb" id="zs-cp">Copy meeting details</button></div></div></div>'+
      '<div class="zs"><span class="zn">2</span><div><b>Send the invite to us</b><p>Our email <b>'+MAIL+'</b> is already added. Paste your Zoom link into the invite and press Save / Send.</p><div class="acts"><a class="btn btn-sm" href="'+g+'" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-sm" href="'+o+'" target="_blank" rel="noopener">Outlook</a><a class="btn-ghost btn-sm" href="'+icsUrl+'" download="Linqore-call-'+ref+'.ics">Apple / other calendar</a></div></div></div>'+
-     '<p class="zs-f">This time is now reserved for you and shown as booked to others. We accept the invite by email and join at that time. Reference '+ref+'.'+(token?' <button type="button" class="linkb" id="zs-x">Cancel this time</button>':'')+'</p></div>';
+     '<p class="zs-f">This time is reserved for you. A cancel link is added to the invite. Your calendar sends us the invite, any change or cancellation, and reminders for both of us. Reference '+ref+'.'+(token?' <button type="button" class="linkb" id="zs-x">Cancel this time</button>':'')+'</p></div>';
     $('#bk-ok').classList.add('show');$('#bk-ok').scrollIntoView({block:'nearest',behavior:'smooth'});
     $('#zs-cp').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(title+'\n'+w.you+'\nInvite: '+MAIL+'\n\n'+desc).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy failed'})});
     var mine=selSlot;if(token&&$('#zs-x'))$('#zs-x').addEventListener('click',function(){fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:mine,token:token})}).finally(function(){delete BOOKED[mine];selSlot=null;$('#bk-ok').classList.remove('show');$('#bk-go').hidden=false;loadBooked(render)})});
@@ -376,3 +376,25 @@ var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(funct
  var n=new Date(),a=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),4),o={timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true};
  var s='In your time ('+tz.split('/').pop().replace(/_/g,' ')+'): '+new Date(a).toLocaleTimeString('en-US',o)+' – '+new Date(a+8*3600e3).toLocaleTimeString('en-US',o);
  [].forEach.call(els,function(e){e.textContent=s})}catch(e){}})();
+
+
+/* one-click cancel page: /contact?cancel=<time>&k=<token> (link from the confirmation email or the invite) */
+(function(){var q=new URLSearchParams(location.search),t=q.get('cancel'),k=q.get('k');if(!t||!k)return;
+ function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ var m=document.createElement('div');m.className='modal open';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML='<div class="glass mbox bookbox cxbox"><button class="mclose" type="button" aria-label="Close">×</button><div class="mscroll"><span class="pill">VIDEO CONSULTATION</span><h2>Cancel your Zoom call</h2><div class="cxb" id="cxb"><p class="lead">Checking your booking…</p></div></div></div>';
+ document.body.appendChild(m);document.documentElement.style.overflow='hidden';
+ function close(){m.remove();document.documentElement.style.overflow='';history.replaceState(null,'',location.pathname)}
+ m.querySelector('.mclose').addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close()});
+ var box=m.querySelector('#cxb'),o={weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true};
+ fetch('/api/booking?t='+encodeURIComponent(t)+'&k='+encodeURIComponent(k),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
+  if(!d){box.innerHTML='<p class="lead">This call is already cancelled, or the link has expired. Nothing more to do.</p><div class="acts"><button type="button" class="btn" data-book>Book a new time</button></div>';return}
+  var when=new Date(d.t).toLocaleString('en-GB',o);
+  box.innerHTML='<p class="lead">Hello '+esc(d.name)+', your call is on <b>'+when+'</b> (your time). Cancel it here and the time is released straight away.</p><div class="acts"><button type="button" class="btn" id="cxgo">Yes, cancel my call</button><button type="button" class="btn-ghost" id="cxno">Keep my call</button></div>';
+  box.querySelector('#cxno').addEventListener('click',close);
+  box.querySelector('#cxgo').addEventListener('click',function(){var b=this;b.disabled=true;b.textContent='Cancelling…';
+   fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:+t,token:k})}).then(function(r){return r.json()}).catch(function(){return null}).then(function(r){
+    if(!r){b.disabled=false;b.textContent='Try again';return}
+    box.innerHTML='<p class="lead"><b>Your call is cancelled.</b> Please also delete the event in your calendar, so your calendar tells us too. Want another time?</p><div class="acts"><button type="button" class="btn" data-book>Book a new time</button></div>'})})});
+ m.addEventListener('click',function(e){if(e.target.closest('[data-book]')){close()}});
+})();
