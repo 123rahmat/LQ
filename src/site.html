@@ -771,6 +771,36 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 select::-ms-expand{display:none}
 
 select option{background:#0f2249;color:#eaf2ff}
+
+/* Services menu: refined spacing and type */
+.dd-m{width:400px}
+.dd-m .glass{padding:8px;border-radius:20px;background:linear-gradient(180deg,rgba(36,58,96,.97),rgba(27,46,79,.97));border:1px solid rgba(120,170,230,.22)}
+.dd-m a{gap:14px;padding:12px 40px 12px 12px;border-radius:14px}
+.dd-m .ddi{width:40px;height:40px;border-radius:12px}
+.dd-m b{font:600 14.5px/1.3 var(--disp);color:#f2f6ff;letter-spacing:-.005em}
+.dd-m small{font-size:12.5px;line-height:1.45;color:#9fb0cc;margin-top:3px}
+.dd-m a:not(.ddall)+a:not(.ddall){margin-top:2px}
+.dd-m a.ddall{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;padding:12px;border-top:1px solid rgba(120,170,230,.14);border-radius:0 0 14px 14px;font:600 13px var(--disp);color:#7fdcff;letter-spacing:.01em}
+.dd-m a.ddall::after{position:static;margin:0;opacity:1;transform:none;width:15px;height:15px;background-size:15px;transition:transform .25s}
+.dd-m a.ddall:hover{background:rgba(18,200,255,.08);color:#fff}
+.dd-m a.ddall:hover::after{transform:translateX(3px)}
+/* phone menu: lighter, calmer list */
+.drawer{padding:10px 12px 16px}
+.drawer>a{font:500 15.5px var(--disp);padding:12px 14px;color:#e6edf9}
+.drawer .sub{gap:2px;margin:0 0 6px}
+.drawer .sub a{background:none;border:0;padding:9px 12px;border-radius:12px}
+.drawer .sub a:hover{background:rgba(18,200,255,.08)}
+.drawer .sub .ddi{width:34px;height:34px;border-radius:10px}
+.drawer .sub .ddi svg{width:17px;height:17px}
+.drawer .sub b{font:600 14px/1.3 var(--disp)}
+.drawer .sub small{font-size:12px;color:#93a5c4;margin-top:1px}
+.drawer>a+.sub{border-left:1px solid rgba(120,170,230,.16);margin-left:16px;padding-left:6px}
+.drawer>a:not(:first-child):not(.btn){border-top:1px solid rgba(120,170,230,.08);border-radius:0}
+.drawer>a:not(:first-child):not(.btn)[aria-current="page"]{border-radius:12px;border-top-color:transparent}
+.drawer .btn{margin-top:14px}
+
+.dd-m .glass{background:linear-gradient(180deg,#243b62,#1c3050)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+.dd-m .glass::before{background:#243b62!important}
 </style>
 </head>
 <body>
@@ -808,6 +838,7 @@ select option{background:#0f2249;color:#eaf2ff}
      <a href="#embedded" data-open="embedded"><span class="ddi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.6"/><rect x="10" y="10" width="4" height="4" rx=".6"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></span><span><b>Embedded systems and firmware</b><small>STM32, ESP32, nRF, PIC, Raspberry Pi &amp; Linux</small></span></a>
      <a href="#pcb" data-open="pcb"><span class="ddi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="16" r="1.6"/><circle cx="16" cy="8" r="1.6"/><path d="M9.6 8h4.8M8 9.6V14l2 2h4.4M16 9.6v4.8"/></svg></span><span><b>PCB design and electronics</b><small>Custom PCB design, layout, Gerber &amp; BOM</small></span></a>
      <a href="#build"><span class="ddi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 17v4h10v-4"/><path d="M10 13h4"/></svg></span><span><b>Product building</b><small>3D-printed parts, assembled boards, working products</small></span></a>
+     <a class="ddall" href="#services">View all services</a>
     </div></div>
    </div>
    <a href="#process" data-spy="process">How we work</a>
