@@ -1044,6 +1044,27 @@ footer .fbrand .logo,footer .fbrand .logo b{color:#fff!important}
 footer .fgrid{border-bottom:0!important;padding-bottom:0!important}
 
 @media(max-width:600px){#cf .r2{gap:0!important}#cf .fld{margin-bottom:16px!important}}
+
+.csel-l{max-height:none!important;overflow:visible!important}
+
+/* modern about + process pages */
+main .phero{padding-bottom:clamp(36px,4vw,56px)}
+main .phero+section.sec{padding-top:clamp(8px,2vw,24px)!important}
+main #about.sec{padding-bottom:clamp(36px,4.5vw,64px)!important}
+main #values.sec,main #process.sec+#faq.sec{padding-top:clamp(36px,4.5vw,64px)!important}
+#about .agrid{display:block}
+#about .story{position:relative;max-width:900px;margin:0 auto;padding:clamp(24px,4.2vw,52px) clamp(22px,4.6vw,60px);border-radius:24px;background:linear-gradient(160deg,rgba(18,200,255,.09),rgba(30,120,255,.035) 55%,rgba(255,255,255,.02));border:1px solid rgba(18,200,255,.18);box-shadow:0 24px 60px -30px rgba(0,0,0,.55);overflow:hidden}
+#about .story::before{content:"";position:absolute;left:0;top:clamp(24px,4vw,48px);bottom:clamp(24px,4vw,48px);width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#12c8ff,#1e90ff)}
+#about .story p{font-size:clamp(15.5px,1.35vw,17.5px);line-height:1.72;margin:0 0 14px}
+#about .story p:first-child{font-size:clamp(18px,2vw,22px);line-height:1.6;color:#fff;margin-bottom:18px}
+#about .story p:last-child{margin-bottom:0}
+#process .tile.over .cap .ft,#process .tile .bd .ft{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;max-width:100%;margin-top:auto;padding:7px 13px 7px 9px;border:1px solid rgba(18,200,255,.22);border-radius:14px;background:rgba(18,200,255,.08);font:600 12.5px/1.35 var(--sans);letter-spacing:0;color:#bfefff}
+#process .tile.over .media.ico .cap p+.ft{margin-top:16px}
+#process .ft::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#12c8ff,#1e90ff) center/100% no-repeat;-webkit-mask:none;box-shadow:0 0 0 3px rgba(18,200,255,.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306213f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3L17 9'/%3E%3C/svg%3E"),linear-gradient(135deg,#12c8ff,#1e90ff)}
+#faq .faq,#faq details{transition:border-color .25s,background .25s,box-shadow .25s}
+@media(max-width:640px){#about .story::before{top:22px;bottom:22px}}
+#process .tile.over .media.ico .cap{text-align:left;align-items:flex-start}
+#process .tile.over .media.ico .cap .ft{text-align:left}
 </style>
 </head>
 <body>
