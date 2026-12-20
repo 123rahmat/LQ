@@ -767,3 +767,35 @@ select option{background:#0f2249;color:#eaf2ff}
 
 .dd-m .glass{background:linear-gradient(180deg,#243b62,#1c3050)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
 .dd-m .glass::before{background:#243b62!important}
+
+/* booking form: even spacing between every field on phones */
+@media(max-width:600px){.bkf .r2{gap:0}.bkf .fld{margin-bottom:14px}.bkf label{min-height:0}}
+
+/* WhatsApp + email send buttons, equal pair */
+.fbtns{grid-template-columns:1fr 1fr}
+.btn.btn-wa{background:linear-gradient(180deg,#25d366,#1aa851)!important;color:#06240f!important;box-shadow:0 8px 22px -10px rgba(37,211,102,.7)!important;border:0}
+.btn.btn-wa:hover{filter:brightness(1.06)}
+.btn.btn-wa .wi{width:19px;height:19px;flex:none}
+.fbtns .btn{justify-content:center;gap:9px}
+@media(max-width:600px){.fbtns{grid-template-columns:1fr}}
+
+/* one vertical rhythm: same gap from every section heading to its content, every page and screen */
+:root{--hg:clamp(28px,3.2vw,48px);--sg:clamp(22px,2.4vw,34px)}
+.wrap>.head,.wrap>.bhead,.wrap>.mtop,.wrap>.zoomband{margin-bottom:var(--hg)!important}
+.wrap>.head+*,.wrap>.bhead+*,.wrap>.mtop+*,.wrap>.zoomband+*{margin-top:0!important}
+.wrap>h3.sub{margin-top:0!important;margin-bottom:var(--sg)!important}
+.wrap>.tiles+details.notes{margin-top:var(--hg)!important}
+.head>*:last-child,.bhead>*:last-child,.mtop>*:last-child{margin-bottom:0!important}
+
+.fbot{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+.fhrs{color:#9fb0cc}
+@media(max-width:600px){.fbot{flex-direction:column;align-items:flex-start}}
+.bkf .bk-hrs{margin:-4px 0 14px;font-size:13px;color:#9fb0cc}
+
+/* same gap between cards everywhere */
+main .tiles{gap:20px!important}
+main .cgrid{gap:20px!important}
+@media(max-width:600px){main .tiles{gap:14px!important}}
+
+footer .fgrid li button{font:inherit!important;font-size:inherit!important;color:inherit;letter-spacing:inherit}
+.fbot,.fbot a,.fbot span{font-size:13px!important}

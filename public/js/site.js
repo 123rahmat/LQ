@@ -90,7 +90,7 @@ form.addEventListener('submit',function(e){e.preventDefault();var good=true;
      gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+S+'&body='+B,
      outlook='https://outlook.office.com/mail/deeplink/compose?to='+MAIL+'&subject='+S+'&body='+B;
  var touch=matchMedia('(pointer:coarse)').matches;if(via==='wa'){if(touch)location.href=waUrl;else window.open(waUrl,'_blank','noopener')}else location.href=mailUrl;
- ok.innerHTML='<span class="ref">REFERENCE '+ref+'</span><b>Almost done, '+esc(F.n.value.trim())+'.</b> Your email is ready in your mail app. <b>Press Send</b> and we will reply within 24 hours. No mail app opened? Send it with Gmail or Outlook, or copy the message:'+
+ ok.innerHTML='<span class="ref">REFERENCE '+ref+'</span><b>Almost done, '+esc(F.n.value.trim())+'.</b> '+(via==='wa'?'Your message is ready in WhatsApp. <b>Press Send</b> and we will reply within one working day. WhatsApp did not open? <a href="'+waUrl+'" target="_blank" rel="noopener">Open WhatsApp</a>, or send it by email instead:':'Your email is ready in your mail app. <b>Press Send</b> and we will reply within one working day. No mail app opened? Send it with Gmail or Outlook, or copy the message:')+
   '<div class="acts"><a class="btn btn-sm" target="_blank" rel="noopener" href="'+gmail+'">Gmail</a><a class="btn btn-sm" target="_blank" rel="noopener" href="'+outlook+'">Outlook</a><a class="btn-ghost btn-sm" href="'+mailUrl+'">Email app</a><button type="button" class="copyb" id="copyb">Copy message</button><a class="copyb" href="data:text/vcard;charset=utf-8;base64,QkVHSU46VkNBUkQNClZFUlNJT046My4wDQpGTjpMaW5xb3JlIEVuZ2luZWVyaW5nDQpPUkc6TGlucW9yZQ0KVElUTEU6UHJvZHVjdCBkZXNpZ24sIGVtYmVkZGVkIHN5c3RlbXMgJiBjdXN0b20gUENCIGRlc2lnbg0KVEVMO1RZUEU9Q0VMTCxWT0lDRTorOTIzNDEyMDEwOTQ4DQpFTUFJTDtUWVBFPUlOVEVSTkVUOnJhaG1hdC51ZXRtLmVkdUBnbWFpbC5jb20NCkFEUjtUWVBFPVdPUks6Ozs7SXNsYW1hYmFkOzs7UGFraXN0YW4NCk5PVEU6V2hhdHNBcHA6IGh0dHBzOi8vd2EubWUvOTIzNDEyMDEwOTQ4DQpFTkQ6VkNBUkQNCg==" download="Linqore.vcf">Save our contact</a></div>';
  ok.classList.add('show');ok.scrollIntoView({block:'nearest',behavior:'smooth'});
  $('#copyb').addEventListener('click',function(){var b=this;var txt='To: '+MAIL+'\nSubject: '+m.subject+'\n\n'+m.mail;navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy failed'})});
@@ -129,24 +129,27 @@ function openBook(){
     '<div class="r2"><div class="fld"><label for="bk-n">Your name *</label><input id="bk-n" autocomplete="name" placeholder="Your name"></div>'+
     '<div class="fld"><label for="bk-e">Email for the Zoom link *</label><input id="bk-e" type="email" autocomplete="email" placeholder="name@company.com"></div></div>'+
     '<div class="r2"><div class="fld"><label for="bk-d">Preferred date *</label><input id="bk-d" type="date" min="'+iso+'"></div>'+
-    '<div class="fld"><label for="bk-t">Preferred time (your local time) *</label><input id="bk-t" type="time" step="900"></div></div>'+
-    '<p class="bk-tz">Date and time are in your local time zone'+(TZ?' ('+esc(TZ.replace(/_/g,' '))+')':'')+'.</p>'+'<p class="bk-pk" id="bk-pk" hidden></p>'+
+    '<div class="fld"><label for="bk-t">Preferred time *</label><input id="bk-t" type="time" step="900"></div></div>'+
+    '<p class="bk-hrs">Calls run Monday to Friday, 9 am – 5 pm Islamabad time (PKT). Saturday and Sunday are closed.</p>'+'<p class="bk-tz">Date and time are in your local time zone'+(TZ?' ('+esc(TZ.replace(/_/g,' '))+')':'')+'.</p>'+'<p class="bk-pk" id="bk-pk" hidden></p>'+
     '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Building the product</option><option>Review of an existing design</option></select></div>'+
     '<div class="fld"><label for="bk-a">Another time that suits you</label><input id="bk-a" placeholder="e.g. Thursday after 2 pm"></div></div>'+
     '<div class="fld"><label for="bk-m">What would you like to discuss?</label><textarea id="bk-m" rows="3" placeholder="A few lines about your product or question"></textarea></div>'+
-    '<div class="fbtns one"><button class="btn" type="submit" data-v="mail">Request call by email</button></div>'+
+    '<div class="fbtns"><button class="btn btn-wa" type="submit" data-v="wa">Request on WhatsApp</button><button class="btn" type="submit" data-v="mail">Request by email</button></div>'+
     '<div id="bk-ok" class="bk-ok" role="status"></div></form>';
    var f=$('#bkf'),v='mail';
    function when(){var d=$('#bk-d').value,tm=$('#bk-t').value;if(!d||!tm)return null;var dt=new Date(d+'T'+tm);if(isNaN(dt))return null;
     var o={weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};
     return {you:dt.toLocaleString('en-GB',o)+(TZ?' ('+TZ+')':''),pk:dt.toLocaleString('en-GB',Object.assign({timeZone:'Asia/Karachi'},o))+' (Islamabad, PKT)'}}
-   function upd(){var p=$('#bk-pk');p.hidden=true;p.innerHTML=''}
+   function upd(){var p=$('#bk-pk');p.hidden=true;p.innerHTML='';$('#bk-d').classList.remove('bad');$('#bk-t').classList.remove('bad')}
    $('#bk-d').addEventListener('input',upd);$('#bk-t').addEventListener('input',upd);
    $$('button[type=submit]',f).forEach(function(x){x.addEventListener('click',function(){v=x.dataset.v})});
    f.addEventListener('submit',function(e){e.preventDefault();var ok=true;
     ['bk-n','bk-e','bk-d','bk-t'].forEach(function(id){var el=$('#'+id),g=el.value.trim().length>0;el.classList.toggle('bad',!g);if(!g)ok=false});
     var em=$('#bk-e');if(em.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){em.classList.add('bad');ok=false}
     var w0=when();if(w0&&new Date($('#bk-d').value+'T'+$('#bk-t').value)<new Date()){$('#bk-t').classList.add('bad');$('#bk-pk').hidden=false;$('#bk-pk').innerHTML='<span style="color:#fb7185">That time has already passed. Please choose a future time.</span>';ok=false}
+    if(ok){var dt=new Date($('#bk-d').value+'T'+$('#bk-t').value),pp={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(dt).forEach(function(x){pp[x.type]=x.value});
+     var mins=(+pp.hour)*60+(+pp.minute),wk=pp.weekday==='Sat'||pp.weekday==='Sun';
+     if(wk||mins<540||mins>990){$('#bk-t').classList.add('bad');if(wk)$('#bk-d').classList.add('bad');$('#bk-pk').hidden=false;$('#bk-pk').innerHTML='<span style="color:#fb7185">'+(wk?'That is a '+(pp.weekday==='Sat'?'Saturday':'Sunday')+' in Islamabad, when we are closed.':'That is '+pp.hour+':'+pp.minute+' in Islamabad, outside our hours.')+' Please choose Monday to Friday, between 9:00 am and 4:30 pm Islamabad time (PKT).</span>';ok=false}}
     if(!ok){var fb=$('.bad',f);if(fb)fb.focus();return}var w=when(),ref=refNo();
     var lines=['Name: '+$('#bk-n').value.trim(),'Email for Zoom link: '+$('#bk-e').value.trim(),'Preferred time: '+w.you,'Islamabad time: '+w.pk,'Topic: '+$('#bk-s').value];
     if($('#bk-a').value.trim())lines.push('Another time: '+$('#bk-a').value.trim());
@@ -154,8 +157,11 @@ function openBook(){
     var waTxt='*Zoom call request*\nRef: '+ref+'\n\n'+lines.join('\n'),mailTxt='Hello Linqore team,\n\nI would like to book a Zoom call.\n\nReference: '+ref+'\n'+lines.join('\n')+'\n\nPlease send the Zoom link to my email.\n\nBest regards,\n'+$('#bk-n').value.trim();
     var wa='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waTxt),mail='mailto:'+MAIL+'?subject='+encodeURIComponent('Zoom call request '+ref+' – '+$('#bk-n').value.trim())+'&body='+encodeURIComponent(mailTxt);
     var gm='https://mail.google.com/mail/?view=cm&fs=1&to='+MAIL+'&su='+encodeURIComponent('Zoom call request '+ref+' – '+$('#bk-n').value.trim())+'&body='+encodeURIComponent(mailTxt),ol='https://outlook.office.com/mail/deeplink/compose?to='+MAIL+'&subject='+encodeURIComponent('Zoom call request '+ref+' – '+$('#bk-n').value.trim())+'&body='+encodeURIComponent(mailTxt);
+    if(v==='wa'){if(matchMedia('(pointer:coarse)').matches)location.href=wa;else window.open(wa,'_blank','noopener');
+     $('#bk-ok').innerHTML='<b>Almost done.</b> Press <b>Send</b> in WhatsApp. We will confirm your time and email the Zoom link to '+esc($('#bk-e').value.trim())+' within one working day. WhatsApp did not open? <a href="'+wa+'" target="_blank" rel="noopener">Open WhatsApp</a> · <a href="'+gm+'" target="_blank" rel="noopener">Send with Gmail</a>';
+     $('#bk-ok').classList.add('show');return}
     location.href=mail;
-    $('#bk-ok').innerHTML='<b>Almost done.</b> Press <b>Send</b> in your email app. We will confirm your time and email the Zoom link to '+esc($('#bk-e').value.trim())+' within 24 hours. No mail app opened? <a href="'+gm+'" target="_blank" rel="noopener">Send with Gmail</a> · <a href="'+ol+'" target="_blank" rel="noopener">Outlook</a>';
+    $('#bk-ok').innerHTML='<b>Almost done.</b> Press <b>Send</b> in your email app. We will confirm your time and email the Zoom link to '+esc($('#bk-e').value.trim())+' within one working day. No mail app opened? <a href="'+gm+'" target="_blank" rel="noopener">Send with Gmail</a> · <a href="'+ol+'" target="_blank" rel="noopener">Outlook</a>';
     $('#bk-ok').classList.add('show');
    });
   }
