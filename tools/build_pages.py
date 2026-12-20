@@ -278,7 +278,7 @@ hero_home = re.sub(r'<div class="mq"', '<p class="mqh">Platforms and tools we wo
 
 # 1 what we do: the three services
 svc_t = []
-for k, num, layer, name, line in (('product', '01', 'The body', 'Product design', 'Enclosures and CAD shaped around the electronics inside.'),
+for k, num, layer, name, line in (('product', '01', 'The body', 'Product design', '3D models at real-world size, then a physical prototype.'),
                                   ('embedded', '02', 'The logic', 'Embedded systems', 'Firmware that reads sensors, drives outputs and connects.'),
                                   ('pcb', '03', 'The board', 'PCB design', 'Custom boards, checked and ready for fabrication.')):
     art = re.search(r'<article class="glass hov svc rv-in" data-open="%s".*?(<svg class="psvg".*?</svg>)' % k, sec['SERVICES'], re.S).group(1)

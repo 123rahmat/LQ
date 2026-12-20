@@ -314,7 +314,7 @@ var t=0;addEventListener('scroll',function(){if(lock){clearTimeout(lt);lt=setTim
       '<text x="'+mx+'" y="'+(my+6.5)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#06142e" font-family="Plus Jakarta Sans,sans-serif">'+s[1]+'</text>';
     g.appendChild(m);
   });
-  function fit(){var k=rig.getScreenCTM();k=k&&k.a;if(!k)return;var s=Math.max(.7,Math.min(1.8,.74/k));
+  function fit(){var k=rig.getScreenCTM();k=k&&k.a;if(!k)return;var s=Math.max(.5,Math.min(1.4,.56/k));
     [].forEach.call(rig.querySelectorAll('.pmark'),function(m){var c=m.querySelector('circle'),x=c.getAttribute('cx'),y=c.getAttribute('cy');m.setAttribute('transform','translate('+x+' '+y+') scale('+s+') translate('+(-x)+' '+(-y)+')')})}
   fit();addEventListener('resize',function(){requestAnimationFrame(fit)});addEventListener('load',fit);
   if(!rig.querySelector('#pmg')){var d=document.createElementNS(NS,'defs');d.innerHTML='<linearGradient id="pmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd5ff"/><stop offset="1" stop-color="#1e78ff"/></linearGradient>';rig.insertBefore(d,rig.firstChild)}

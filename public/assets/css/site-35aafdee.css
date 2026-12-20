@@ -1038,3 +1038,6 @@ main .btn,main .btn-ghost{min-height:clamp(46px,.45vw + 44px,52px);padding-top:0
 main .eyebrow{font-size:clamp(10px,.12vw + 9.4px,11px)!important;letter-spacing:.08em!important}
 main section.quote{padding-top:clamp(56px,3.8vw + 36px,96px)!important;padding-bottom:clamp(56px,3.8vw + 36px,96px)!important}
 main .glass:not(.tile),#portfolio .emore{border-radius:22px}
+
+/* tablets: the hero drawing keeps a calm size instead of filling the screen */
+@media(min-width:431px) and (max-width:980px){.rig{width:auto!important;max-width:100%!important;height:clamp(420px,58vh,600px)!important;max-height:none!important}}
