@@ -612,7 +612,7 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
 #portfolio .emore .ec svg{width:19px;height:19px}
 #portfolio .emore b{font:700 clamp(16px,1.4vw,18px)/1.25 var(--disp);letter-spacing:.01em}
 #portfolio .emore:hover .ec{transform:translateX(5px)}
-@media(max-width:560px){#portfolio .emore{min-height:64px;border-radius:16px}#portfolio .emore .ec{width:36px;height:36px}}
+@media(max-width:560px){#portfolio .emore{min-height:64px}#portfolio .emore .ec{width:36px;height:36px}}
 
 
 /* services: side menu to jump between the three services */
@@ -1024,13 +1024,17 @@ main #values.sec,main #process.sec+#faq.sec{padding-top:clamp(36px,4.5vw,64px)!i
 #portfolio .emore{margin-top:2px;background:linear-gradient(160deg,rgba(18,200,255,.10),rgba(30,120,255,.04));border-color:rgba(18,200,255,.22)}
 #portfolio .emore:hover{border-color:rgba(18,200,255,.5)}
 
-/* phones: numbered markers ride on the hero parts; the layer strip below is the key */
-.hkey,.pmark{display:none}
-@media(max-width:700px){
- .hchip{display:none!important}
- .pmark{display:inline}
- .hkey{display:grid;margin:14px auto 0}
- .hkey li{opacity:1;animation:none}
- .hkey b{width:24px;height:24px;display:grid;place-items:center;border:0;color:#06142e;background:linear-gradient(145deg,#3fd5ff,#1e78ff);box-shadow:0 0 0 4px rgba(18,200,255,.16),0 0 14px rgba(18,200,255,.55);font:800 12px/1 var(--disp)}
- .hkey:before{bottom:11px}
-}
+/* hero on every screen: numbered markers ride on the parts; the layer strip below is the key */
+.hchip{display:none!important}
+.pmark{display:inline}
+.hkey{display:grid;margin:18px auto 0}
+.hkey li{opacity:1;animation:none}
+.hkey b{width:26px;height:26px;display:grid;place-items:center;border:0;color:#06142e;background:linear-gradient(145deg,#3fd5ff,#1e78ff);box-shadow:0 0 0 4px rgba(18,200,255,.16),0 0 14px rgba(18,200,255,.55);font:800 12.5px/1 var(--disp)}
+.hkey:before{bottom:12px}
+@media(max-width:600px){.hkey b{width:24px;height:24px;font-size:12px}.hkey:before{bottom:11px}}
+
+/* one rhythm: same button height, label size, corners and section spacing everywhere */
+main .btn,main .btn-ghost{min-height:clamp(46px,.45vw + 44px,52px);padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+main .eyebrow{font-size:clamp(10px,.12vw + 9.4px,11px)!important;letter-spacing:.08em!important}
+main section.quote{padding-top:clamp(56px,3.8vw + 36px,96px)!important;padding-bottom:clamp(56px,3.8vw + 36px,96px)!important}
+main .glass:not(.tile),#portfolio .emore{border-radius:22px}

@@ -308,14 +308,14 @@ var t=0;addEventListener('scroll',function(){if(lock){clearTimeout(lt);lt=setTim
   spec.forEach(function(s){
     var g=rig.querySelector('.'+s[0]);if(!g)return;
     var pi=g.querySelector('.pi')||g,bb;try{bb=pi.getBBox()}catch(e){return}
-    var L=s[2]==='left',px=L?bb.x+14:bb.x+bb.width-8,py=bb.y+bb.height*(L?.42:.5),
-        mx=L?px-4:px+52,my=L?py-66:py-44;
+    var L=s[2]==='left',mx=L?bb.x+16:bb.x+bb.width+10,my=bb.y+bb.height*(L?.42:.5);
     var m=document.createElementNS(NS,'g');m.setAttribute('class','pmark');m.setAttribute('aria-hidden','true');
-    m.innerHTML='<line x1="'+mx+'" y1="'+my+'" x2="'+px+'" y2="'+py+'" stroke="#3fd5ff" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>'+
-      '<circle cx="'+px+'" cy="'+py+'" r="9" fill="rgba(18,200,255,.25)"/><circle cx="'+px+'" cy="'+py+'" r="4.5" fill="#3fd5ff"/>'+
-      '<circle cx="'+mx+'" cy="'+my+'" r="24" fill="rgba(18,200,255,.16)"/><circle cx="'+mx+'" cy="'+my+'" r="17" fill="url(#pmg)"/>'+
+    m.innerHTML='<circle cx="'+mx+'" cy="'+my+'" r="24" fill="rgba(18,200,255,.16)"/><circle cx="'+mx+'" cy="'+my+'" r="17" fill="url(#pmg)"/>'+
       '<text x="'+mx+'" y="'+(my+6.5)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#06142e" font-family="Plus Jakarta Sans,sans-serif">'+s[1]+'</text>';
     g.appendChild(m);
   });
+  function fit(){var k=rig.getScreenCTM();k=k&&k.a;if(!k)return;var s=Math.max(.7,Math.min(1.8,.74/k));
+    [].forEach.call(rig.querySelectorAll('.pmark'),function(m){var c=m.querySelector('circle'),x=c.getAttribute('cx'),y=c.getAttribute('cy');m.setAttribute('transform','translate('+x+' '+y+') scale('+s+') translate('+(-x)+' '+(-y)+')')})}
+  fit();addEventListener('resize',function(){requestAnimationFrame(fit)});addEventListener('load',fit);
   if(!rig.querySelector('#pmg')){var d=document.createElementNS(NS,'defs');d.innerHTML='<linearGradient id="pmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd5ff"/><stop offset="1" stop-color="#1e78ff"/></linearGradient>';rig.insertBefore(d,rig.firstChild)}
 })();

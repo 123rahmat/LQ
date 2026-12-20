@@ -8,3 +8,5 @@
 - Business hours: Monday to Friday, 9 am – 5 pm Pakistan time (PKT, UTC+5); Saturday and Sunday closed.
 - Contact is only the enquiry form (email or WhatsApp) and WhatsApp. There is no Zoom or call booking on the site: the owner arranges calls with clients on WhatsApp. Do not add booking back unless asked.
 - WhatsApp and email appear only on the contact page (form buttons and contact list); elsewhere link to the contact page. The floating WhatsApp button sits bottom-right, in the same place on every page.
+- Home hero: the same on every screen. Small numbered circles (1 lid, 2 chip, 3 board) ride on the moving parts (added in site.js), with the icon strip and dotted line below as the 1-2-3 key. No text labels on the picture.
+- One rhythm: every main button is the same height, every eyebrow the same size, cards and panels use 22px corners.
