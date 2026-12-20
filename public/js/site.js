@@ -125,32 +125,73 @@ function openBook(){
  }else{
   if(!bframe.querySelector('#bkf')){
    var today=new Date(),pad=function(n){return ('0'+n).slice(-2)},iso=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
+   var ZONES=[['Pakistan',[['Asia/Karachi','Pakistan (PKT)']]],
+    ['United Kingdom & Ireland',[['Europe/London','United Kingdom (London)'],['Europe/Dublin','Ireland (Dublin)']]],
+    ['European Union',[['Europe/Berlin','Germany (Berlin)'],['Europe/Paris','France (Paris)'],['Europe/Madrid','Spain (Madrid)'],['Europe/Rome','Italy (Rome)'],['Europe/Amsterdam','Netherlands (Amsterdam)'],['Europe/Brussels','Belgium (Brussels)'],['Europe/Stockholm','Sweden (Stockholm)'],['Europe/Warsaw','Poland (Warsaw)'],['Europe/Lisbon','Portugal (Lisbon)'],['Europe/Athens','Greece (Athens)'],['Europe/Helsinki','Finland (Helsinki)']]],
+    ['United States',[['America/New_York','USA Eastern (New York)'],['America/Chicago','USA Central (Chicago)'],['America/Denver','USA Mountain (Denver)'],['America/Phoenix','USA Arizona (Phoenix)'],['America/Los_Angeles','USA Pacific (Los Angeles)'],['America/Anchorage','USA Alaska'],['Pacific/Honolulu','USA Hawaii']]],
+    ['Canada',[['America/St_Johns','Canada Newfoundland'],['America/Halifax','Canada Atlantic (Halifax)'],['America/Toronto','Canada Eastern (Toronto)'],['America/Winnipeg','Canada Central (Winnipeg)'],['America/Edmonton','Canada Mountain (Calgary)'],['America/Vancouver','Canada Pacific (Vancouver)']]],
+    ['Australia & New Zealand',[['Australia/Sydney','Australia Eastern (Sydney)'],['Australia/Brisbane','Australia (Brisbane)'],['Australia/Adelaide','Australia Central (Adelaide)'],['Australia/Perth','Australia Western (Perth)'],['Pacific/Auckland','New Zealand (Auckland)']]],
+    ['Middle East & Asia',[['Asia/Dubai','UAE (Dubai)'],['Asia/Riyadh','Saudi Arabia (Riyadh)'],['Asia/Qatar','Qatar (Doha)'],['Asia/Kolkata','India'],['Asia/Singapore','Singapore'],['Asia/Tokyo','Japan (Tokyo)']]]];
+   var known=ZONES.some(function(g){return g[1].some(function(z){return z[0]===TZ})}),zopts=(TZ&&!known?'<optgroup label="Detected"><option value="'+esc(TZ)+'">'+esc(TZ.replace(/_/g,' '))+' (your device)</option></optgroup>':'')+
+    ZONES.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(z){return '<option value="'+z[0]+'">'+z[1]+'</option>'}).join('')+'</optgroup>'}).join('');
    bframe.innerHTML='<form id="bkf" class="bkf" novalidate>'+
     '<div class="r2"><div class="fld"><label for="bk-n">Your name *</label><input id="bk-n" autocomplete="name" placeholder="Your name"></div>'+
     '<div class="fld"><label for="bk-e">Email for the Zoom link *</label><input id="bk-e" type="email" autocomplete="email" placeholder="name@company.com"></div></div>'+
-    '<div class="r2"><div class="fld"><label for="bk-d">Preferred date *</label><input id="bk-d" type="date" min="'+iso+'"></div>'+
-    '<div class="fld"><label for="bk-t">Preferred time *</label><input id="bk-t" type="time" step="900"></div></div>'+
-    '<p class="bk-hrs">Calls run Monday to Friday, 9 am – 5 pm Islamabad time (PKT). Saturday and Sunday are closed.</p>'+'<p class="bk-tz">Date and time are in your local time zone'+(TZ?' ('+esc(TZ.replace(/_/g,' '))+')':'')+'.</p>'+'<p class="bk-pk" id="bk-pk" hidden></p>'+
+    '<div class="fld"><label for="bk-z">Your country and time zone *</label><select id="bk-z">'+zopts+'</select></div>'+
+    '<p class="bk-hrs" id="bk-hrs"></p>'+
+    '<div class="bk-pick"><div class="fld"><span class="lbl bk-l" id="bk-dl">1. Pick a date *</span><div class="bk-cal" id="bk-cal" aria-labelledby="bk-dl"></div></div>'+
+    '<div class="fld bk-tw" id="bk-tw" hidden><span class="lbl bk-l" id="bk-tl">2. Pick a time *</span><div class="bk-slots" id="bk-slots" aria-labelledby="bk-tl"></div></div></div>'+
+    '<p class="bk-pk" id="bk-pk" hidden></p>'+
     '<div class="r2"><div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Building the product</option><option>Review of an existing design</option></select></div>'+
     '<div class="fld"><label for="bk-a">Another time that suits you</label><input id="bk-a" placeholder="e.g. Thursday after 2 pm"></div></div>'+
     '<div class="fld"><label for="bk-m">What would you like to discuss?</label><textarea id="bk-m" rows="3" placeholder="A few lines about your product or question"></textarea></div>'+
     '<div class="fbtns"><button class="btn btn-wa" type="submit" data-v="wa">Request on WhatsApp</button><button class="btn" type="submit" data-v="mail">Request by email</button></div>'+
     '<div id="bk-ok" class="bk-ok" role="status"></div></form>';
-   var f=$('#bkf'),v='mail';
-   function when(){var d=$('#bk-d').value,tm=$('#bk-t').value;if(!d||!tm)return null;var dt=new Date(d+'T'+tm);if(isNaN(dt))return null;
-    var o={weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};
-    return {you:dt.toLocaleString('en-GB',o)+(TZ?' ('+TZ+')':''),pk:dt.toLocaleString('en-GB',Object.assign({timeZone:'Asia/Karachi'},o))+' (Islamabad, PKT)'}}
-   function upd(){var p=$('#bk-pk');p.hidden=true;p.innerHTML='';$('#bk-d').classList.remove('bad');$('#bk-t').classList.remove('bad')}
-   $('#bk-d').addEventListener('input',upd);$('#bk-t').addEventListener('input',upd);
+   var f=$('#bkf'),v='mail',zs=$('#bk-z'),selDay=null,selSlot=null;
+   zs.value=TZ&&[].some.call(zs.options,function(o){return o.value===TZ})?TZ:'Europe/London';
+   /* Linqore hours: Mon-Fri 9 am - 5 pm PKT (UTC+5, no daylight saving). Hourly calls 9:00 ... 16:00 PKT, at least 3 hours ahead, up to 60 days. */
+   function slots(){var out=[],now=Date.now()+3*3600e3,d0=new Date();d0.setUTCHours(0,0,0,0);
+    for(var i=0;i<62;i++){var day=new Date(d0.getTime()+i*864e5),pkMid=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate())-5*3600e3,pkd=day.getUTCDay();
+     if(pkd===0||pkd===6)continue;
+     for(var h=9;h<=16;h++){var t=pkMid+h*3600e3;if(t>now)out.push(t)}}return out}
+   function fmt(t,o){return new Date(t).toLocaleString('en-GB',Object.assign({timeZone:zs.value},o))}
+   function key(t){return new Date(t).toLocaleDateString('en-CA',{timeZone:zs.value,year:'numeric',month:'2-digit',day:'2-digit'})}
+   function zname(){var o=zs.options[zs.selectedIndex];return o?o.text:zs.value}
+   function hm(t){return fmt(t,{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','')}
+   function hm2(t){return fmt(t,{hour:'numeric',minute:'2-digit',hour12:true})}
+   var view=null,MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+   function render(){var all=slots(),days={};all.forEach(function(t){var k=key(t),d=new Date(k+'T00:00:00Z').getUTCDay();if(d===0||d===6)return;(days[k]=days[k]||[]).push(t)});
+    var ks=Object.keys(days).sort();if(selDay&&!days[selDay])selDay=null;
+    var todayK=key(Date.now());if(!view){var b=(selDay||ks[0]||todayK).split('-');view=[+b[0],+b[1]-1]}
+    var lastK=ks[ks.length-1]||todayK,fv=todayK.split('-'),lv=lastK.split('-');
+    var minV=(+fv[0])*12+(+fv[1]-1),maxV=(+lv[0])*12+(+lv[1]-1),cur=view[0]*12+view[1];
+    var d=new Date(all[0]+5*3600e3),pk9=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+4*3600e3;
+    $('#bk-hrs').innerHTML='We work Monday to Friday, 9 am – 5 pm Pakistan time. '+(zs.value==='Asia/Karachi'?'Calls start every hour from 9 am to 4 pm.':'For <b>'+esc(zname())+'</b> that is <b>'+hm2(pk9)+' – '+hm2(pk9+8*3600e3)+'</b> your time. The calendar and times below are in your local time.');
+    var first=new Date(Date.UTC(view[0],view[1],1)),lead=(first.getUTCDay()+6)%7,n=new Date(Date.UTC(view[0],view[1]+1,0)).getUTCDate(),h='';
+    for(var i=0;i<lead;i++)h+='<span class="bk-c e"></span>';
+    for(var dd=1;dd<=n;dd++){var k=view[0]+'-'+('0'+(view[1]+1)).slice(-2)+'-'+('0'+dd).slice(-2),wd=(lead+dd-1)%7,we=wd>4,on=!!days[k],cls='bk-c'+(we?' we':'')+(k===todayK?' td':'')+(k===selDay?' on':'');
+     h+=on?'<button type="button" class="'+cls+'" data-k="'+k+'" aria-pressed="'+(k===selDay)+'" aria-label="'+dd+' '+MN[view[1]]+'">'+dd+'</button>':'<span class="'+cls+' off" aria-disabled="true">'+dd+'</span>'}
+    $('#bk-cal').innerHTML='<div class="bk-ch"><button type="button" class="bk-nav" data-m="-1" aria-label="Previous month"'+(cur<=minV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>'+MN[view[1]]+' '+view[0]+'</b><button type="button" class="bk-nav" data-m="1" aria-label="Next month"'+(cur>=maxV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
+     '<div class="bk-g">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x,i){return '<span class="bk-wd'+(i>4?' we':'')+'">'+x+'</span>'}).join('')+h+'</div>'+
+     '<p class="bk-leg"><i class="a"></i>Available <i class="c"></i>Closed (Saturday, Sunday)</p>';
+    var list=selDay?days[selDay]:[];if(selSlot&&list.indexOf(selSlot)<0)selSlot=null;
+    var tw=$('#bk-tw');tw.hidden=!selDay;
+    if(selDay){$('#bk-tl').textContent='2. Pick a time on '+fmt(list[0],{weekday:'long',day:'numeric',month:'long'})+' (your local time) *';
+     $('#bk-slots').innerHTML=list.map(function(t){return '<button type="button" aria-pressed="'+(t===selSlot)+'" class="bk-slot'+(t===selSlot?' on':'')+'" data-t="'+t+'">'+hm2(t)+'</button>'}).join('')}
+    var p=$('#bk-pk');if(selSlot){p.hidden=false;p.innerHTML='Your call: <b>'+fmt(selSlot,{weekday:'long',day:'numeric',month:'long'})+', '+hm2(selSlot)+'</b> your time'+(zs.value==='Asia/Karachi'?'':' · '+new Date(selSlot).toLocaleString('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'numeric',minute:'2-digit',hour12:true})+' in Islamabad')}else{p.hidden=true;p.innerHTML=''}}
+   render();
+   zs.addEventListener('change',function(){selDay=null;selSlot=null;view=null;render()});
+   $('#bk-cal').addEventListener('click',function(e){var nv=e.target.closest('.bk-nav');if(nv&&!nv.disabled){var m=view[1]+(+nv.dataset.m);view=[view[0]+Math.floor(m/12),(m+12)%12];render();return}
+    var x=e.target.closest('button.bk-c');if(!x)return;selDay=x.dataset.k;selSlot=null;render();$('#bk-cal').classList.remove('bad');var s=$('#bk-slots .bk-slot');if(s)s.focus({preventScroll:true});$('#bk-tw').scrollIntoView({block:'nearest',behavior:'smooth'})});
+   $('#bk-slots').addEventListener('click',function(e){var x=e.target.closest('.bk-slot');if(!x)return;selSlot=+x.dataset.t;render();$('#bk-slots').classList.remove('bad')});
+   function when(){if(!selSlot)return null;var o={weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true};
+    return {you:fmt(selSlot,o)+' ('+zname()+')',pk:new Date(selSlot).toLocaleString('en-GB',Object.assign({timeZone:'Asia/Karachi'},o))+' (Islamabad, PKT)'}}
    $$('button[type=submit]',f).forEach(function(x){x.addEventListener('click',function(){v=x.dataset.v})});
    f.addEventListener('submit',function(e){e.preventDefault();var ok=true;
-    ['bk-n','bk-e','bk-d','bk-t'].forEach(function(id){var el=$('#'+id),g=el.value.trim().length>0;el.classList.toggle('bad',!g);if(!g)ok=false});
+    ['bk-n','bk-e'].forEach(function(id){var el=$('#'+id),g=el.value.trim().length>0;el.classList.toggle('bad',!g);if(!g)ok=false});
     var em=$('#bk-e');if(em.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){em.classList.add('bad');ok=false}
-    var w0=when();if(w0&&new Date($('#bk-d').value+'T'+$('#bk-t').value)<new Date()){$('#bk-t').classList.add('bad');$('#bk-pk').hidden=false;$('#bk-pk').innerHTML='<span style="color:#fb7185">That time has already passed. Please choose a future time.</span>';ok=false}
-    if(ok){var dt=new Date($('#bk-d').value+'T'+$('#bk-t').value),pp={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(dt).forEach(function(x){pp[x.type]=x.value});
-     var mins=(+pp.hour)*60+(+pp.minute),wk=pp.weekday==='Sat'||pp.weekday==='Sun';
-     if(wk||mins<540||mins>990){$('#bk-t').classList.add('bad');if(wk)$('#bk-d').classList.add('bad');$('#bk-pk').hidden=false;$('#bk-pk').innerHTML='<span style="color:#fb7185">'+(wk?'That is a '+(pp.weekday==='Sat'?'Saturday':'Sunday')+' in Islamabad, when we are closed.':'That is '+pp.hour+':'+pp.minute+' in Islamabad, outside our hours.')+' Please choose Monday to Friday, between 9:00 am and 4:30 pm Islamabad time (PKT).</span>';ok=false}}
-    if(!ok){var fb=$('.bad',f);if(fb)fb.focus();return}var w=when(),ref=refNo();
+    if(!selSlot){$(selDay?'#bk-slots':'#bk-cal').classList.add('bad');var p=$('#bk-pk');p.hidden=false;p.innerHTML='<span style="color:#fb7185">'+(selDay?'Please pick a time for the call.':'Please pick a date, then a time for the call.')+'</span>';ok=false}
+    if(!ok){var fb=$('.bad',f);if(fb){if(fb.focus)fb.focus();fb.scrollIntoView({block:'center',behavior:'smooth'})}return}var w=when(),ref=refNo();
     var lines=['Name: '+$('#bk-n').value.trim(),'Email for Zoom link: '+$('#bk-e').value.trim(),'Preferred time: '+w.you,'Islamabad time: '+w.pk,'Topic: '+$('#bk-s').value];
     if($('#bk-a').value.trim())lines.push('Another time: '+$('#bk-a').value.trim());
     if($('#bk-m').value.trim())lines.push('','To discuss:',$('#bk-m').value.trim());
@@ -319,3 +360,9 @@ r.classList.toggle('show',show);ls.forEach(function(a){var s=document.getElement
 ls.forEach(function(a){a.classList.toggle('on',a===cur);if(a===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
 r.classList.toggle('has',!!cur);if(cur){ind.style.width=cur.offsetWidth+'px';ind.style.height=cur.offsetHeight+'px';ind.style.transform='translate('+cur.offsetLeft+'px,'+cur.offsetTop+'px)'}}
 var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(function(){t=0;upd()})},{passive:true});addEventListener('resize',upd);upd();})();
+
+/* show our working hours in the visitor's own local time */
+(function(){var els=document.querySelectorAll('[data-lhrs]');if(!els.length)return;try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(!tz||tz==='Asia/Karachi')return;
+ var n=new Date(),a=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),4),o={timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true};
+ var s='In your time ('+tz.split('/').pop().replace(/_/g,' ')+'): '+new Date(a).toLocaleTimeString('en-US',o)+' – '+new Date(a+8*3600e3).toLocaleTimeString('en-US',o);
+ [].forEach.call(els,function(e){e.textContent=s})}catch(e){}})();

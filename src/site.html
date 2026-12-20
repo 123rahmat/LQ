@@ -833,6 +833,60 @@ main .cgrid{gap:20px!important}
 
 footer .fgrid li button{font:inherit!important;font-size:inherit!important;color:inherit;letter-spacing:inherit}
 .fbot,.fbot a,.fbot span{font-size:13px!important}
+
+/* booking: country/time zone, date chips and time slots in the client's local time */
+.bkf .bk-l{display:block;margin-bottom:8px}
+.bkf .bk-hrs{margin:-2px 0 16px;font-size:13.5px;line-height:1.55;color:#b6c4dc}
+.bkf .bk-hrs b{color:#eaf2ff;font-weight:600}
+.bk-days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.bk-day{flex:none;scroll-snap-align:start;width:66px;padding:8px 0 9px;border-radius:12px;border:1px solid rgba(148,180,230,.22);background:rgba(15,34,73,.55);color:#cfdbef;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font:inherit;transition:border-color .2s,background .2s,transform .2s}
+.bk-day small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#9fb0cc}
+.bk-day b{font-size:19px;line-height:1.2;color:#f1f5f9}
+.bk-day:hover{border-color:rgba(18,200,255,.55);transform:translateY(-1px)}
+.bk-day.on{background:linear-gradient(180deg,rgba(18,200,255,.28),rgba(30,144,255,.22));border-color:#12c8ff;box-shadow:0 0 0 3px rgba(18,200,255,.15)}
+.bk-day.on small{color:#bfeaff}
+.bk-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.bk-slot{padding:10px 6px;border-radius:10px;border:1px solid rgba(148,180,230,.22);background:rgba(15,34,73,.55);color:#e6eefb;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s}
+.bk-slot:hover{border-color:rgba(18,200,255,.55)}
+.bk-slot.on{background:linear-gradient(180deg,#3fd0ff,#1e90ff);border-color:transparent;color:#05203f}
+.bk-slots.bad{outline:1px solid #fb7185;outline-offset:4px;border-radius:10px}
+.bkf .bk-pk{margin:2px 0 16px;padding:10px 14px;border-radius:10px;background:rgba(18,200,255,.1);border:1px solid rgba(18,200,255,.3);font-size:14px;color:#dbe8fb}
+.bkf .bk-pk b{color:#fff}
+.bkf select#bk-z{width:100%}
+@media(max-width:600px){.bk-day{width:58px}.bk-slots{grid-template-columns:repeat(3,1fr)}.bk-slot{font-size:13px;padding:10px 4px}}
+.lhrs{display:block;margin-top:4px;font-size:13px;color:#9fd8ff}
+
+/* booking calendar */
+.bk-pick{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.bk-pick>.fld{margin-bottom:0}
+.bk-pick:not(:has(.bk-tw:not([hidden]))){grid-template-columns:minmax(0,1fr)}
+.bk-cal{padding:14px;border-radius:14px;border:1px solid rgba(148,180,230,.2);background:rgba(10,25,55,.45);max-width:420px}
+.bk-cal.bad{border-color:#fb7185}
+.bk-ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bk-ch b{font-size:15px;color:#f1f5f9;font-weight:600}
+.bk-nav{width:34px;height:34px;border-radius:10px;border:1px solid rgba(148,180,230,.25);background:rgba(15,34,73,.6);color:#cfe6ff;display:grid;place-items:center;cursor:pointer}
+.bk-nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bk-nav:hover:not(:disabled){border-color:#12c8ff}
+.bk-nav:disabled{opacity:.3;cursor:default}
+.bk-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.bk-wd{font-size:11px;text-align:center;color:#9fb0cc;letter-spacing:.04em;text-transform:uppercase;padding:2px 0 6px}
+.bk-wd.we{color:#6f7f9c}
+.bk-c{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font:inherit;font-size:14px;color:#e6eefb;border:1px solid transparent;background:none}
+button.bk-c{cursor:pointer;background:rgba(18,200,255,.1);border-color:rgba(18,200,255,.28);font-weight:600}
+button.bk-c:hover{border-color:#12c8ff;background:rgba(18,200,255,.2)}
+.bk-c.off{color:#5f6f8c}
+.bk-c.we.off{color:#4f5d78;text-decoration:line-through;text-decoration-color:rgba(251,113,133,.45)}
+.bk-c.td{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.bk-c.on{background:linear-gradient(180deg,#3fd0ff,#1e90ff)!important;color:#05203f!important;border-color:transparent!important}
+.bk-leg{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:12px;color:#9fb0cc}
+.bk-leg i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:8px}
+.bk-leg i:first-child{margin-left:0}
+.bk-leg i.a{background:rgba(18,200,255,.35);border:1px solid #12c8ff}
+.bk-leg i.c{background:rgba(79,93,120,.5)}
+.bk-tw .bk-slots{grid-template-columns:repeat(2,1fr)}
+.bk-tw{animation:bkin .35s cubic-bezier(.22,1,.36,1)}
+@keyframes bkin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.bk-pick{grid-template-columns:minmax(0,1fr)}.bk-cal{max-width:none}.bk-tw .bk-slots{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -1226,7 +1280,7 @@ footer .fgrid li button{font:inherit!important;font-size:inherit!important;color
      <ul class="clist">
       <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><div><small>Email</small><a href="mailto:rahmat.uetm.edu@gmail.com">rahmat.uetm.edu@gmail.com</a></div></li>
       <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.9 1.2 1.2-3.7-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.8C5.1 9.9 10 5.2 16 5.2s10.9 4.7 10.9 10.6S22 26.3 16 26.3zm6-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></span><div><small>WhatsApp &amp; phone</small><a href="https://wa.me/923412010948" target="_blank" rel="noopener">+92 341 2010948</a></div></li>
-      <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><small>Working hours</small><span>Monday to Friday, 9 am – 5 pm PKT<br>Saturday and Sunday closed</span></div></li>
+      <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><small>Working hours</small><span>Monday to Friday, 9 am – 5 pm PKT<br>Saturday and Sunday closed<span class="lhrs" data-lhrs></span></span></div></li>
       <li><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Islamabad, Pakistan</small><span id="pktnow">Pakistan Standard Time (UTC+5)</span></div></li>
      </ul>
     </div>
