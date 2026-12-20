@@ -58,7 +58,7 @@ $('[data-close]').addEventListener('click',closeD);
 modal.addEventListener('click',function(e){if(e.target===modal)closeD()});
 addEventListener('keydown',function(e){if(!modal.classList.contains('open'))return;if(e.key==='Escape')closeD();else trapFocus(modal,e)});
 if(location.hash)openD(location.hash.slice(1),false);
-addEventListener('hashchange',function(){var h=location.hash.slice(1);if(h==='book'){if(typeof openBook==='function')openBook();return}if(document.getElementById('t-'+h))openD(h,false)});
+addEventListener('hashchange',function(){var h=location.hash.slice(1);if(document.getElementById('t-'+h))openD(h,false)});
 
 /* one FAQ open at a time */
 $$('#faqs details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)$$('#faqs details').forEach(function(o){if(o!==d)o.open=false})})});
@@ -114,126 +114,6 @@ wbtn.addEventListener('click',function(){waLink();var o=fab.classList.toggle('op
 $('.wax',fab).addEventListener('click',function(){fab.classList.remove('open');wbtn.setAttribute('aria-expanded',false)});
 $$('.watopics button',fab).forEach(function(b){b.addEventListener('click',function(){$$('.watopics button',fab).forEach(function(x){x.classList.remove('on')});b.classList.add('on');topic=b.dataset.topic;waLink()})});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fab.classList.contains('open')){fab.classList.remove('open');wbtn.setAttribute('aria-expanded',false)}});
-/* video-call booking (Cal.com + Zoom). Paste the Cal.com booking link below to switch it on. */
-var BOOKING_URL='';   // e.g. 'https://cal.com/linqore/consultation'
-/* Your personal Zoom meeting link (Zoom > Profile > Personal Meeting ID > copy invite link). Every booked call uses it. */
-var ZOOM_LINK='';
-/* Booking emails: one to the owner, one (auto-reply) to the client, sent through FormSubmit.
-   The very first time, FormSubmit emails the owner an "Activate" button: click it once. */
-window.lqMail=function(fields){try{return fetch('https://formsubmit.co/ajax/rahmat.uetm.edu@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({_template:'table',_captcha:'false'},fields))}).catch(function(){})}catch(e){}};
-var bookm=$('#bookm'),bframe=$('#bookframe'),bnote=$('#booknote'),bookLast=null;
-function openBook(){
- bookLast=document.activeElement;
- if(BOOKING_URL){
-  if(!bframe.querySelector('iframe')){var f=document.createElement('iframe');f.src=BOOKING_URL+(BOOKING_URL.indexOf('?')>-1?'&':'?')+'embed=true&theme=dark';f.title='Book a video call with Linqore';f.loading='lazy';f.allow='fullscreen';bframe.appendChild(f)}
-  bnote.innerHTML='Calendar not loading? <a href="'+BOOKING_URL+'" target="_blank" rel="noopener">Open the booking page in a new tab</a>.';
- }else{
-  if(!bframe.querySelector('#bkf')){
-   var today=new Date(),pad=function(n){return ('0'+n).slice(-2)},iso=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
-   var ZONES=[['Pakistan',[['Asia/Karachi','Pakistan (PKT)']]],
-    ['United Kingdom & Ireland',[['Europe/London','United Kingdom (London)'],['Europe/Dublin','Ireland (Dublin)']]],
-    ['European Union',[['Europe/Berlin','Germany (Berlin)'],['Europe/Paris','France (Paris)'],['Europe/Madrid','Spain (Madrid)'],['Europe/Rome','Italy (Rome)'],['Europe/Amsterdam','Netherlands (Amsterdam)'],['Europe/Brussels','Belgium (Brussels)'],['Europe/Stockholm','Sweden (Stockholm)'],['Europe/Warsaw','Poland (Warsaw)'],['Europe/Lisbon','Portugal (Lisbon)'],['Europe/Athens','Greece (Athens)'],['Europe/Helsinki','Finland (Helsinki)']]],
-    ['United States',[['America/New_York','USA Eastern (New York)'],['America/Chicago','USA Central (Chicago)'],['America/Denver','USA Mountain (Denver)'],['America/Phoenix','USA Arizona (Phoenix)'],['America/Los_Angeles','USA Pacific (Los Angeles)'],['America/Anchorage','USA Alaska'],['Pacific/Honolulu','USA Hawaii']]],
-    ['Canada',[['America/St_Johns','Canada Newfoundland'],['America/Halifax','Canada Atlantic (Halifax)'],['America/Toronto','Canada Eastern (Toronto)'],['America/Winnipeg','Canada Central (Winnipeg)'],['America/Edmonton','Canada Mountain (Calgary)'],['America/Vancouver','Canada Pacific (Vancouver)']]],
-    ['Australia & New Zealand',[['Australia/Sydney','Australia Eastern (Sydney)'],['Australia/Brisbane','Australia (Brisbane)'],['Australia/Adelaide','Australia Central (Adelaide)'],['Australia/Perth','Australia Western (Perth)'],['Pacific/Auckland','New Zealand (Auckland)']]],
-    ['Middle East & Asia',[['Asia/Dubai','UAE (Dubai)'],['Asia/Riyadh','Saudi Arabia (Riyadh)'],['Asia/Qatar','Qatar (Doha)'],['Asia/Kolkata','India'],['Asia/Singapore','Singapore'],['Asia/Tokyo','Japan (Tokyo)']]]];
-   var known=ZONES.some(function(g){return g[1].some(function(z){return z[0]===TZ})}),zopts=(TZ&&!known?'<optgroup label="Detected"><option value="'+esc(TZ)+'">'+esc(TZ.replace(/_/g,' '))+' (your device)</option></optgroup>':'')+
-    ZONES.map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(z){return '<option value="'+z[0]+'">'+z[1]+'</option>'}).join('')+'</optgroup>'}).join('');
-   bframe.innerHTML='<form id="bkf" class="bkf" novalidate>'+
-    '<div class="r2"><div class="fld"><label for="bk-n">Your name *</label><input id="bk-n" autocomplete="name" placeholder="Your name"></div>'+
-    '<div class="fld"><label for="bk-e">Your email *</label><input id="bk-e" type="email" autocomplete="email" placeholder="name@company.com"></div></div>'+
-    '<div class="fld"><label for="bk-z">Your country and time zone *</label><select id="bk-z">'+zopts+'</select></div>'+
-    '<p class="bk-hrs" id="bk-hrs"></p>'+
-    '<div class="bk-pick"><div class="fld"><span class="bk-step" id="bk-dl"><i>1</i><span>Pick a date<small>Monday to Friday</small></span></span><div class="bk-cal" id="bk-cal" aria-labelledby="bk-dl"></div></div>'+
-    '<div class="fld bk-tw" id="bk-tw" hidden><span class="bk-step" id="bk-tl"><i>2</i><span>Pick a time<small id="bk-tsub"></small></span></span><div class="bk-slots" id="bk-slots" aria-labelledby="bk-tl"></div></div></div>'+
-    '<p class="bk-pk" id="bk-pk" hidden></p>'+
-    '<div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Building the product</option><option>Review of an existing design</option></select></div>'+
-    '<div class="fld"><label for="bk-m">What would you like to discuss?</label><textarea id="bk-m" rows="3" placeholder="A few lines about your product or question"></textarea></div>'+
-    '<div class="fbtns one" id="bk-go"><button class="btn" type="submit" data-v="zoom"><svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8A2.5 2.5 0 0 1 16 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 16.5v-9zM16 10l5-3v10l-5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="lg">Book my Zoom call</span><span class="sm">Book my Zoom call</span></button></div>'+
-    '<div id="bk-ok" class="bk-ok" role="status"></div></form>';
-   var f=$('#bkf'),v='mail',zs=$('#bk-z'),selDay=null,selSlot=null;
-   zs.value=TZ&&[].some.call(zs.options,function(o){return o.value===TZ})?TZ:'Europe/London';
-   /* Linqore hours: Mon-Fri 9 am - 5 pm PKT (UTC+5, no daylight saving). Hourly calls 9:00 ... 14:00 PKT, at least 1 hour 30 minutes ahead, up to 60 days. */
-   function slots(){var out=[],now=Date.now()+1.5*3600e3,d0=new Date();d0.setUTCHours(0,0,0,0);
-    for(var i=0;i<62;i++){var day=new Date(d0.getTime()+i*864e5),pkMid=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate())-5*3600e3,pkd=day.getUTCDay();
-     if(pkd===0||pkd===6)continue;
-     for(var h=9;h<=14;h++){var t=pkMid+h*3600e3;if(t>now)out.push(t)}}return out}
-   function fmt(t,o){return new Date(t).toLocaleString('en-GB',Object.assign({timeZone:zs.value},o))}
-   function key(t){return new Date(t).toLocaleDateString('en-CA',{timeZone:zs.value,year:'numeric',month:'2-digit',day:'2-digit'})}
-   function zname(){var o=zs.options[zs.selectedIndex];return o?o.text:zs.value}
-   function hm(t){return fmt(t,{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','')}
-   function hm2(t){return fmt(t,{hour:'numeric',minute:'2-digit',hour12:true})}
-   var BOOKED={},lastLoad=0,flash='';function loadBooked(cb){fetch('/api/slots',{cache:'no-store'}).then(function(r){return r.ok?r.json():{booked:[]}}).then(function(d){BOOKED={};(d.booked||[]).forEach(function(t){BOOKED[t]=1});lastLoad=Date.now();cb()}).catch(function(){cb()})}
-   var view=null,MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-   function render(){var all=slots(),days={},free={};all.forEach(function(t){var k=key(t),d=new Date(k+'T00:00:00Z').getUTCDay();if(d===0||d===6)return;(days[k]=days[k]||[]).push(t);if(!BOOKED[t])free[k]=1});if(selSlot&&BOOKED[selSlot])selSlot=null;
-    var ks=Object.keys(days).sort();if(selDay&&!free[selDay])selDay=null;
-    var todayK=key(Date.now());if(!view){var b=(selDay||ks[0]||todayK).split('-');view=[+b[0],+b[1]-1]}
-    var lastK=ks[ks.length-1]||todayK,fv=todayK.split('-'),lv=lastK.split('-');
-    var minV=(+fv[0])*12+(+fv[1]-1),maxV=(+lv[0])*12+(+lv[1]-1),cur=view[0]*12+view[1];
-    var d=new Date(all[0]+5*3600e3),pk9=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+4*3600e3;
-    $('#bk-hrs').innerHTML='We work Monday to Friday, 9 am – 5 pm Pakistan time. '+(zs.value==='Asia/Karachi'?'Calls start every hour from 9 am to 2 pm.':'For <b>'+esc(zname())+'</b> that is <b>'+hm2(pk9)+' – '+hm2(pk9+8*3600e3)+'</b> your time. The calendar and times below are in your local time.');
-    var first=new Date(Date.UTC(view[0],view[1],1)),lead=(first.getUTCDay()+6)%7,n=new Date(Date.UTC(view[0],view[1]+1,0)).getUTCDate(),h='';
-    for(var i=0;i<lead;i++)h+='<span class="bk-c e"></span>';
-    for(var dd=1;dd<=n;dd++){var k=view[0]+'-'+('0'+(view[1]+1)).slice(-2)+'-'+('0'+dd).slice(-2),wd=(lead+dd-1)%7,we=wd>4,on=!!free[k],full=!!days[k]&&!free[k],cls='bk-c'+(we?' we':'')+(k===todayK?' td':'')+(k===selDay?' on':'');
-     h+=on?'<button type="button" class="'+cls+'" data-k="'+k+'" aria-pressed="'+(k===selDay)+'" aria-label="'+dd+' '+MN[view[1]]+'">'+dd+'</button>':'<span class="'+cls+' off'+(full?' full':'')+'" aria-disabled="true"'+(full?' title="Fully booked"':'')+'>'+dd+'</span>'}
-    $('#bk-cal').innerHTML='<div class="bk-ch"><button type="button" class="bk-nav" data-m="-1" aria-label="Previous month"'+(cur<=minV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>'+MN[view[1]]+' '+view[0]+'</b><button type="button" class="bk-nav" data-m="1" aria-label="Next month"'+(cur>=maxV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
-     '<div class="bk-g">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x,i){return '<span class="bk-wd'+(i>4?' we':'')+'">'+x+'</span>'}).join('')+h+'</div>'+
-     '<p class="bk-leg"><span><i class="a"></i>Available</span><span><i class="b"></i>Booked</span><span><i class="c"></i>Closed</span></p>';
-    var list=selDay?days[selDay]:[];if(selSlot&&list.indexOf(selSlot)<0)selSlot=null;
-    var tw=$('#bk-tw');tw.hidden=!selDay;
-    if(selDay){$('#bk-tsub').textContent=fmt(list[0],{weekday:'long',day:'numeric',month:'long'})+' · your local time';
-     $('#bk-slots').innerHTML=list.map(function(t){return BOOKED[t]?'<span class="bk-slot off" aria-disabled="true">'+hm2(t)+'<small>Booked</small></span>':'<button type="button" aria-pressed="'+(t===selSlot)+'" class="bk-slot'+(t===selSlot?' on':'')+'" data-t="'+t+'">'+hm2(t)+'</button>'}).join('')}
-    var p=$('#bk-pk');if(selSlot){p.hidden=false;p.innerHTML='Your call: <b>'+fmt(selSlot,{weekday:'long',day:'numeric',month:'long'})+', '+hm2(selSlot)+'</b> your time'+(zs.value==='Asia/Karachi'?'':' · '+new Date(selSlot).toLocaleString('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'numeric',minute:'2-digit',hour12:true})+' in Islamabad')}else if(flash){p.hidden=false;p.innerHTML=flash}else{p.hidden=true;p.innerHTML=''}}
-   render();loadBooked(render);window.__bkRefresh=function(){if(Date.now()-lastLoad>15e3&&$('#bk-go')&&!$('#bk-go').hidden)loadBooked(render)};
-   zs.addEventListener('change',function(){selDay=null;selSlot=null;view=null;render()});
-   $('#bk-cal').addEventListener('click',function(e){var nv=e.target.closest('.bk-nav');if(nv&&!nv.disabled){var m=view[1]+(+nv.dataset.m);view=[view[0]+Math.floor(m/12),(m+12)%12];render();return}
-    var x=e.target.closest('button.bk-c');if(!x)return;selDay=x.dataset.k;selSlot=null;render();$('#bk-cal').classList.remove('bad');var s=$('#bk-slots .bk-slot');if(s)s.focus({preventScroll:true});$('#bk-tw').scrollIntoView({block:'nearest',behavior:'smooth'})});
-   $('#bk-slots').addEventListener('click',function(e){var x=e.target.closest('button.bk-slot');if(!x)return;flash='';selSlot=+x.dataset.t;render();$('#bk-go').hidden=false;$('#bk-ok').classList.remove('show');$('#bk-slots').classList.remove('bad')});
-   function when(){if(!selSlot)return null;var o={weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true};
-    return {you:fmt(selSlot,o)+' ('+zname()+')',pk:new Date(selSlot).toLocaleString('en-GB',Object.assign({timeZone:'Asia/Karachi'},o))+' (Islamabad, PKT)'}}
-   $$('button[type=submit]',f).forEach(function(x){x.addEventListener('click',function(){v=x.dataset.v})});
-   f.addEventListener('submit',function(e){e.preventDefault();var ok=true;
-    ['bk-n','bk-e'].forEach(function(id){var el=$('#'+id),g=el.value.trim().length>0;el.classList.toggle('bad',!g);if(!g)ok=false});
-    var em=$('#bk-e');if(em.value.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){em.classList.add('bad');ok=false}
-    if(!selSlot){$(selDay?'#bk-slots':'#bk-cal').classList.add('bad');var p=$('#bk-pk');p.hidden=false;p.innerHTML='<span style="color:#fb7185">'+(selDay?'Please pick a time for the call.':'Please pick a date, then a time for the call.')+'</span>';ok=false}
-    if(!ok){var fb=$('.bad',f);if(fb){if(fb.focus)fb.focus();fb.scrollIntoView({block:'center',behavior:'smooth'})}return}var w=when(),ref=refNo();
-    var gob=$('#bk-go button');if(gob.disabled)return;gob.disabled=true;var gol=gob.innerHTML;gob.textContent='Reserving your time…';
-    fetch('/api/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:selSlot,name:$('#bk-n').value.trim(),email:$('#bk-e').value.trim(),ref:ref})}).then(function(r){return r.json().then(function(d){return {s:r.status,d:d}},function(){return {s:r.status,d:{}}})},function(){return {s:0,d:{}}}).then(function(res){gob.disabled=false;gob.innerHTML=gol;
-    if(res.s===409||res.s===400&&res.d.error==='slot'){BOOKED[selSlot]=1;selSlot=null;flash='<span style="color:#fb7185">Sorry, that time was just booked by someone else. Please pick another time.</span>';render();loadBooked(render);$('#bk-cal').scrollIntoView({block:'center',behavior:'smooth'});return}
-    if(res.s===429){var p2=$('#bk-pk');p2.hidden=false;p2.innerHTML='<span style="color:#fb7185">You have already booked several calls today. Please message us on WhatsApp to arrange more.</span>';return}
-    var token=res.d&&res.d.token,cancelUrl=res.d&&res.d.cancel;BOOKED[selSlot]=1;
-    var nm=$('#bk-n').value.trim(),ce=$('#bk-e').value.trim(),tp=$('#bk-s').value,msg=$('#bk-m').value.trim(),end=selSlot+3600e3;
-    var title='Zoom call: '+nm+' × Linqore ('+tp+')';
-    var desc=(ZOOM_LINK?'Join the Zoom call: '+ZOOM_LINK:'Zoom call with Linqore')+'\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'')+(cancelUrl?'\n\n———\nCancel this Zoom call (any time, one click): '+cancelUrl:'');
-    function z(t){return new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
-    var g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+z(selSlot)+'/'+z(end)+'&details='+encodeURIComponent(desc)+'&add='+encodeURIComponent(MAIL)+'&location='+encodeURIComponent(ZOOM_LINK||'Zoom');
-    var o='https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title)+'&startdt='+encodeURIComponent(new Date(selSlot).toISOString())+'&enddt='+encodeURIComponent(new Date(end).toISOString())+'&body='+encodeURIComponent(desc)+'&to='+encodeURIComponent(MAIL)+'&location='+encodeURIComponent(ZOOM_LINK||'Zoom');
-    var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Linqore//Booking//EN','METHOD:REQUEST','BEGIN:VEVENT','UID:'+ref+'@linqore','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(selSlot),'DTEND:'+z(end),'SUMMARY:'+title.replace(/[,;]/g,' '),'DESCRIPTION:'+desc.replace(/\\/g,'\\\\').replace(/[,;]/g,' ').replace(/\n/g,'\\n'),'LOCATION:'+(ZOOM_LINK||'Zoom').replace(/[,;]/g,' '),(ZOOM_LINK?'URL:'+ZOOM_LINK:'X-LQ:1'),'ATTENDEE;CN=Linqore;RSVP=TRUE:mailto:'+MAIL,'ATTENDEE;CN='+nm.replace(/[,;:]/g,' ')+':mailto:'+ce,'END:VEVENT','END:VCALENDAR'].join('\r\n');
-    var icsUrl='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
-    $('#bk-go').hidden=true;
-    lqMail({_subject:'Zoom call booked: '+nm+' – '+w.pk,'Status':'BOOKED','Islamabad time':w.pk,'Client time':w.you,'Zoom link':ZOOM_LINK||'(set ZOOM_LINK on the website)','Name':nm,'email':ce,'Topic':tp,'To discuss':msg||'-','Reference':ref,'Cancel link':cancelUrl||'-',
-     _autoresponse:'Hello '+nm+',\n\nYour Zoom call with Linqore is booked.\n\nYour time: '+w.you+'\nIslamabad time: '+w.pk+'\n\n'+(ZOOM_LINK?'Join the Zoom call at that time with this link:\n'+ZOOM_LINK:'Your Zoom link follows from Linqore.')+'\n\nNeed to cancel? One click, any time:\n'+(cancelUrl||'')+'\n\nReference: '+ref+'\n\nLinqore Engineering\n+92 341 2010948 (WhatsApp)'});
-    $('#bk-ok').innerHTML='<div class="zsteps"><p class="zs-h"><span><b>Your call is booked:</b> '+esc(w.you)+'</span></p>'+
-     '<div class="zs"><span class="zn">1</span><div><b>Your Zoom link</b><p>'+(ZOOM_LINK?'Join with this link at your time. No Zoom account is needed.':'The Zoom link is included in your calendar invite.')+'</p><div class="acts">'+(ZOOM_LINK?'<a class="btn btn-sm" href="'+ZOOM_LINK+'" target="_blank" rel="noopener">Join Zoom call</a><button type="button" class="copyb" id="zs-cp">Copy link</button>':'')+'</div></div></div>'+
-     '<div class="zs"><span class="zn">2</span><div><b>Add it to your calendar</b><p>One tap saves the call with its Zoom link and reminds you before it starts. We get the invite too.</p><div class="acts"><a class="btn btn-sm" href="'+g+'" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-sm" href="'+o+'" target="_blank" rel="noopener">Outlook</a><a class="btn-ghost btn-sm" href="'+icsUrl+'" download="Linqore-call-'+ref+'.ics">Apple / other calendar</a></div></div></div>'+
-     '<p class="zs-f">A confirmation with the Zoom link is on its way to '+esc(ce)+', and we get one too. Reference '+ref+'.'+(token?' Need to cancel? <button type="button" class="linkb" id="zs-x">Cancel this call</button> (the link is also in your calendar invite).':'')+'</p></div>';
-    $('#bk-ok').classList.add('show');$('#bk-ok').scrollIntoView({block:'nearest',behavior:'smooth'});
-    if($('#zs-cp'))$('#zs-cp').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(ZOOM_LINK).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy failed'})});
-    var mine=selSlot;if(token&&$('#zs-x'))$('#zs-x').addEventListener('click',function(){fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:mine,token:token})}).finally(function(){delete BOOKED[mine];selSlot=null;$('#bk-ok').classList.remove('show');$('#bk-go').hidden=false;loadBooked(render)})});
-    });
-   });
-  }
-  bnote.textContent='';
- }
- if(window.__bkRefresh)window.__bkRefresh();bookm.classList.add('open');document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';$('[data-bookclose]').focus();
- if(fab)fab.classList.remove('open');
-}
-function closeBook(){bookm.classList.remove('open');document.body.style.overflow='';document.documentElement.style.overflow='';if(bookLast&&bookLast.focus)bookLast.focus()}
-document.addEventListener('click',function(e){if(e.target.closest('[data-book]')){e.preventDefault();openBook()}});
-$('[data-bookclose]').addEventListener('click',closeBook);
-bookm.addEventListener('click',function(e){if(e.target===bookm)closeBook()});
-document.addEventListener('keydown',function(e){if(!bookm.classList.contains('open'))return;if(e.key==='Escape')closeBook();else trapFocus(bookm,e)});
-if(location.hash==='#book')openBook();
 
 })();
 
@@ -384,25 +264,3 @@ var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(funct
  var s='In your time ('+tz.split('/').pop().replace(/_/g,' ')+'): '+new Date(a).toLocaleTimeString('en-US',o)+' – '+new Date(a+8*3600e3).toLocaleTimeString('en-US',o);
  [].forEach.call(els,function(e){e.textContent=s})}catch(e){}})();
 
-
-/* one-click cancel page: /contact?cancel=<time>&k=<token> (link from the confirmation email or the invite) */
-(function(){var q=new URLSearchParams(location.search),t=q.get('cancel'),k=q.get('k');if(!t||!k)return;
- function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- var m=document.createElement('div');m.className='modal open';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
- m.innerHTML='<div class="glass mbox bookbox cxbox"><button class="mclose" type="button" aria-label="Close">×</button><div class="mscroll"><span class="pill">VIDEO CONSULTATION</span><h2>Cancel your Zoom call</h2><div class="cxb" id="cxb"><p class="lead">Checking your booking…</p></div></div></div>';
- document.body.appendChild(m);document.documentElement.style.overflow='hidden';
- function close(){m.remove();document.documentElement.style.overflow='';history.replaceState(null,'',location.pathname)}
- m.querySelector('.mclose').addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close()});
- var box=m.querySelector('#cxb'),o={weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true};
- fetch('/api/booking?t='+encodeURIComponent(t)+'&k='+encodeURIComponent(k),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
-  if(!d){box.innerHTML='<p class="lead">This call is already cancelled, or the link has expired. Nothing more to do.</p><div class="acts"><button type="button" class="btn" data-book>Book a new time</button></div>';return}
-  var when=new Date(d.t).toLocaleString('en-GB',o);
-  box.innerHTML='<p class="lead">Hello '+esc(d.name)+', your call is on <b>'+when+'</b> (your time). Cancel it here and the time is released straight away.</p><div class="acts"><button type="button" class="btn" id="cxgo">Yes, cancel my call</button><button type="button" class="btn-ghost" id="cxno">Keep my call</button></div>';
-  box.querySelector('#cxno').addEventListener('click',close);
-  box.querySelector('#cxgo').addEventListener('click',function(){var b=this;b.disabled=true;b.textContent='Cancelling…';
-   fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:+t,token:k})}).then(function(r){return r.json()}).catch(function(){return null}).then(function(r){
-    if(!r){b.disabled=false;b.textContent='Try again';return}
-    if(r.found&&r.email)lqMail({_subject:'Zoom call cancelled: '+d.name+' – '+r.pk,'Status':'CANCELLED','Islamabad time':r.pk,'Name':d.name,'email':r.email,'Note':'The client cancelled. The time is free again on the website.',_autoresponse:'Hello '+d.name+',\n\nYour Zoom call with Linqore ('+r.pk+') is cancelled.\nYou can book a new time any time: '+location.origin+'/contact\n\nLinqore Engineering'});
-    box.innerHTML='<p class="lead"><b>Your call is cancelled.</b> We have both been emailed, and the time is free again. Want another time?</p><div class="acts"><button type="button" class="btn" data-book>Book a new time</button></div>'})})});
- m.addEventListener('click',function(e){if(e.target.closest('[data-book]')){close()}});
-})();

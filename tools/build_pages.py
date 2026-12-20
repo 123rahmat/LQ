@@ -8,7 +8,7 @@ the header, footer, pop-ups and styles. This script cuts it into pages:
   /services    services.html   each service with its own projects, building, what we build
   /process     process.html    the six steps and the FAQ
   /about       about.html      the studio
-  /contact     contact.html    enquiry form, video call and direct contact
+  /contact     contact.html    enquiry form and direct contact
 
 It also writes the shared stylesheet to public/assets/css/site-<hash>.css.
 Run after any change to src/site.html:   python3 tools/build_pages.py
@@ -345,11 +345,10 @@ for k in ('product', 'embedded', 'pcb'):
     deliver = re.search(r'(<div class="lbl">Key deliverables</div>\s*<ul class="ticks">.*?</ul>)', card, re.S).group(1)
     i = t.index('</ul></div><div class="art mart">')
     t = (t[:i] + '</ul>' + deliver + '<div class="cta"><a class="btn" href="/contact" data-svc="%s">Discuss this service %s</a>'
-         '<button type="button" class="btn-ghost" data-book>Book a video call</button></div></div><div class="art mart">' % (SVCNAME[k], ARROW)
+         '</div></div><div class="art mart">' % (SVCNAME[k], ARROW)
          + t[i + len('</ul></div><div class="art mart">'):])
     # one list of deliverables (no chip row), one button, and the steps live on /process
     t = re.sub(r'<ul class="tags">.*?</ul>', '', t, count=1, flags=re.S)
-    t = t.replace('<button type="button" class="btn-ghost" data-book>Book a video call</button>', '', 1)
     t = re.sub(r'\s*<h4>How we work on it</h4>\s*<div class="specs">.*?</div></div>', '', t, count=1, flags=re.S)
     t = re.sub(r'<h4>Related projects</h4>\s*<div class="related">.*?</button></div>\s*(?:<p class="seeall">.*?</p>)?',
                lambda m: '<h3 class="sub">Projects</h3>\n <div class="tiles t3">\n%s </div>\n' % ''.join(wcard(byk[x]) for x in SVCWORK[k]),
@@ -406,7 +405,7 @@ out.append(page('about', about_page, 'About us | Linqore',
 chead = re.search(r'<h2>(.*?)</h2><p>(.*?)</p>', sec['CONTACT'], re.S)
 contact = (phero('contact', 'Contact', 'Contact', chead.group(1), chead.group(2)) + strip_head(sec['CONTACT']))
 out.append(page('contact', contact, 'Contact | Linqore',
-                'Start a hardware project with Linqore: send an enquiry, book a Zoom call or message us on WhatsApp. We reply within 24 hours.',
+                'Start a hardware project with Linqore: send an enquiry or message us on WhatsApp. We reply within one working day.',
                 crumb='Contact'))
 
 for name, size, need in out:
