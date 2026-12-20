@@ -116,6 +116,8 @@ $$('.watopics button',fab).forEach(function(b){b.addEventListener('click',functi
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fab.classList.contains('open')){fab.classList.remove('open');wbtn.setAttribute('aria-expanded',false)}});
 /* video-call booking (Cal.com + Zoom). Paste the Cal.com booking link below to switch it on. */
 var BOOKING_URL='';   // e.g. 'https://cal.com/linqore/consultation'
+/* Your personal Zoom meeting link (Zoom > Profile > Personal Meeting ID > copy invite link). Every booked call uses it. */
+var ZOOM_LINK='https://us05web.zoom.us/j/1234567890?pwd=SAMPLE';
 var bookm=$('#bookm'),bframe=$('#bookframe'),bnote=$('#booknote'),bookLast=null;
 function openBook(){
  bookLast=document.activeElement;
@@ -139,12 +141,12 @@ function openBook(){
     '<div class="fld"><label for="bk-e">Your email *</label><input id="bk-e" type="email" autocomplete="email" placeholder="name@company.com"></div></div>'+
     '<div class="fld"><label for="bk-z">Your country and time zone *</label><select id="bk-z">'+zopts+'</select></div>'+
     '<p class="bk-hrs" id="bk-hrs"></p>'+
-    '<div class="bk-pick"><div class="fld"><span class="lbl bk-l" id="bk-dl">1. Pick a date *</span><div class="bk-cal" id="bk-cal" aria-labelledby="bk-dl"></div></div>'+
-    '<div class="fld bk-tw" id="bk-tw" hidden><span class="lbl bk-l" id="bk-tl">2. Pick a time *</span><div class="bk-slots" id="bk-slots" aria-labelledby="bk-tl"></div></div></div>'+
+    '<div class="bk-pick"><div class="fld"><span class="bk-step" id="bk-dl"><i>1</i><span>Pick a date<small>Monday to Friday</small></span></span><div class="bk-cal" id="bk-cal" aria-labelledby="bk-dl"></div></div>'+
+    '<div class="fld bk-tw" id="bk-tw" hidden><span class="bk-step" id="bk-tl"><i>2</i><span>Pick a time<small id="bk-tsub"></small></span></span><div class="bk-slots" id="bk-slots" aria-labelledby="bk-tl"></div></div></div>'+
     '<p class="bk-pk" id="bk-pk" hidden></p>'+
     '<div class="fld"><label for="bk-s">Topic</label><select id="bk-s"><option>New product idea</option><option>Product design and development</option><option>Embedded systems and firmware</option><option>PCB design and electronics</option><option>Building the product</option><option>Review of an existing design</option></select></div>'+
     '<div class="fld"><label for="bk-m">What would you like to discuss?</label><textarea id="bk-m" rows="3" placeholder="A few lines about your product or question"></textarea></div>'+
-    '<div class="fbtns one" id="bk-go"><button class="btn" type="submit" data-v="zoom"><svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8A2.5 2.5 0 0 1 16 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 16.5v-9zM16 10l5-3v10l-5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Continue to send the Zoom invite</button></div>'+
+    '<div class="fbtns one" id="bk-go"><button class="btn" type="submit" data-v="zoom"><svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8A2.5 2.5 0 0 1 16 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 16.5v-9zM16 10l5-3v10l-5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="lg">Book my Zoom call</span><span class="sm">Book my Zoom call</span></button></div>'+
     '<div id="bk-ok" class="bk-ok" role="status"></div></form>';
    var f=$('#bkf'),v='mail',zs=$('#bk-z'),selDay=null,selSlot=null;
    zs.value=TZ&&[].some.call(zs.options,function(o){return o.value===TZ})?TZ:'Europe/London';
@@ -173,10 +175,10 @@ function openBook(){
      h+=on?'<button type="button" class="'+cls+'" data-k="'+k+'" aria-pressed="'+(k===selDay)+'" aria-label="'+dd+' '+MN[view[1]]+'">'+dd+'</button>':'<span class="'+cls+' off'+(full?' full':'')+'" aria-disabled="true"'+(full?' title="Fully booked"':'')+'>'+dd+'</span>'}
     $('#bk-cal').innerHTML='<div class="bk-ch"><button type="button" class="bk-nav" data-m="-1" aria-label="Previous month"'+(cur<=minV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b>'+MN[view[1]]+' '+view[0]+'</b><button type="button" class="bk-nav" data-m="1" aria-label="Next month"'+(cur>=maxV?' disabled':'')+'><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
      '<div class="bk-g">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x,i){return '<span class="bk-wd'+(i>4?' we':'')+'">'+x+'</span>'}).join('')+h+'</div>'+
-     '<p class="bk-leg"><i class="a"></i>Available <i class="b"></i>Booked <i class="c"></i>Closed (Sat, Sun)</p>';
+     '<p class="bk-leg"><span><i class="a"></i>Available</span><span><i class="b"></i>Booked</span><span><i class="c"></i>Closed</span></p>';
     var list=selDay?days[selDay]:[];if(selSlot&&list.indexOf(selSlot)<0)selSlot=null;
     var tw=$('#bk-tw');tw.hidden=!selDay;
-    if(selDay){$('#bk-tl').textContent='2. Pick a time on '+fmt(list[0],{weekday:'long',day:'numeric',month:'long'})+' (your local time) *';
+    if(selDay){$('#bk-tsub').textContent=fmt(list[0],{weekday:'long',day:'numeric',month:'long'})+' · your local time';
      $('#bk-slots').innerHTML=list.map(function(t){return BOOKED[t]?'<span class="bk-slot off" aria-disabled="true">'+hm2(t)+'<small>Booked</small></span>':'<button type="button" aria-pressed="'+(t===selSlot)+'" class="bk-slot'+(t===selSlot?' on':'')+'" data-t="'+t+'">'+hm2(t)+'</button>'}).join('')}
     var p=$('#bk-pk');if(selSlot){p.hidden=false;p.innerHTML='Your call: <b>'+fmt(selSlot,{weekday:'long',day:'numeric',month:'long'})+', '+hm2(selSlot)+'</b> your time'+(zs.value==='Asia/Karachi'?'':' · '+new Date(selSlot).toLocaleString('en-GB',{timeZone:'Asia/Karachi',weekday:'short',hour:'numeric',minute:'2-digit',hour12:true})+' in Islamabad')}else if(flash){p.hidden=false;p.innerHTML=flash}else{p.hidden=true;p.innerHTML=''}}
    render();loadBooked(render);window.__bkRefresh=function(){if(Date.now()-lastLoad>15e3&&$('#bk-go')&&!$('#bk-go').hidden)loadBooked(render)};
@@ -199,19 +201,19 @@ function openBook(){
     var token=res.d&&res.d.token,cancelUrl=res.d&&res.d.cancel;BOOKED[selSlot]=1;
     var nm=$('#bk-n').value.trim(),ce=$('#bk-e').value.trim(),tp=$('#bk-s').value,msg=$('#bk-m').value.trim(),end=selSlot+3600e3;
     var title='Zoom call: '+nm+' × Linqore ('+tp+')';
-    var desc='Zoom link: (paste your Zoom meeting link here)\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'')+(cancelUrl?'\n\n———\nCancel this Zoom call (any time, one click): '+cancelUrl:'');
+    var desc=(ZOOM_LINK?'Join the Zoom call: '+ZOOM_LINK:'Zoom call with Linqore')+'\n\nVideo call with Linqore, booked on lq.schoolsstudents.workers.dev\nReference: '+ref+'\nName: '+nm+'\nEmail: '+ce+'\nTopic: '+tp+'\nYour time: '+w.you+'\nIslamabad time: '+w.pk+(msg?'\n\nTo discuss:\n'+msg:'')+(cancelUrl?'\n\n———\nCancel this Zoom call (any time, one click): '+cancelUrl:'');
     function z(t){return new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
-    var g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+z(selSlot)+'/'+z(end)+'&details='+encodeURIComponent(desc)+'&add='+encodeURIComponent(MAIL)+'&location='+encodeURIComponent('Zoom');
-    var o='https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title)+'&startdt='+encodeURIComponent(new Date(selSlot).toISOString())+'&enddt='+encodeURIComponent(new Date(end).toISOString())+'&body='+encodeURIComponent(desc)+'&to='+encodeURIComponent(MAIL)+'&location=Zoom';
-    var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Linqore//Booking//EN','METHOD:REQUEST','BEGIN:VEVENT','UID:'+ref+'@linqore','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(selSlot),'DTEND:'+z(end),'SUMMARY:'+title.replace(/[,;]/g,' '),'DESCRIPTION:'+desc.replace(/\\/g,'\\\\').replace(/[,;]/g,' ').replace(/\n/g,'\\n'),'LOCATION:Zoom','ATTENDEE;CN=Linqore;RSVP=TRUE:mailto:'+MAIL,'ATTENDEE;CN='+nm.replace(/[,;:]/g,' ')+':mailto:'+ce,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+z(selSlot)+'/'+z(end)+'&details='+encodeURIComponent(desc)+'&add='+encodeURIComponent(MAIL)+'&location='+encodeURIComponent(ZOOM_LINK||'Zoom');
+    var o='https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title)+'&startdt='+encodeURIComponent(new Date(selSlot).toISOString())+'&enddt='+encodeURIComponent(new Date(end).toISOString())+'&body='+encodeURIComponent(desc)+'&to='+encodeURIComponent(MAIL)+'&location='+encodeURIComponent(ZOOM_LINK||'Zoom');
+    var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Linqore//Booking//EN','METHOD:REQUEST','BEGIN:VEVENT','UID:'+ref+'@linqore','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(selSlot),'DTEND:'+z(end),'SUMMARY:'+title.replace(/[,;]/g,' '),'DESCRIPTION:'+desc.replace(/\\/g,'\\\\').replace(/[,;]/g,' ').replace(/\n/g,'\\n'),'LOCATION:'+(ZOOM_LINK||'Zoom').replace(/[,;]/g,' '),(ZOOM_LINK?'URL:'+ZOOM_LINK:'X-LQ:1'),'ATTENDEE;CN=Linqore;RSVP=TRUE:mailto:'+MAIL,'ATTENDEE;CN='+nm.replace(/[,;:]/g,' ')+':mailto:'+ce,'END:VEVENT','END:VCALENDAR'].join('\r\n');
     var icsUrl='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
     $('#bk-go').hidden=true;
-    $('#bk-ok').innerHTML='<div class="zsteps"><p class="zs-h"><b>Your time is ready:</b> '+esc(w.you)+'</p>'+
-     '<div class="zs"><span class="zn">1</span><div><b>Create the meeting in your Zoom</b><p>Open Zoom, schedule a meeting for this time and copy its invite link.</p><div class="acts"><a class="btn btn-sm" href="https://zoom.us/meeting/schedule" target="_blank" rel="noopener">Open Zoom</a><button type="button" class="copyb" id="zs-cp">Copy meeting details</button></div></div></div>'+
-     '<div class="zs"><span class="zn">2</span><div><b>Send the invite to us</b><p>Our email <b>'+MAIL+'</b> is already added. Paste your Zoom link into the invite and press Save / Send.</p><div class="acts"><a class="btn btn-sm" href="'+g+'" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-sm" href="'+o+'" target="_blank" rel="noopener">Outlook</a><a class="btn-ghost btn-sm" href="'+icsUrl+'" download="Linqore-call-'+ref+'.ics">Apple / other calendar</a></div></div></div>'+
-     '<p class="zs-f">This time is reserved for you. A cancel link is added to the invite. Your calendar sends us the invite, any change or cancellation, and reminders for both of us. Reference '+ref+'.'+(token?' <button type="button" class="linkb" id="zs-x">Cancel this time</button>':'')+'</p></div>';
+    $('#bk-ok').innerHTML='<div class="zsteps"><p class="zs-h"><span><b>Your call is booked:</b> '+esc(w.you)+'</span></p>'+
+     '<div class="zs"><span class="zn">1</span><div><b>Your Zoom link</b><p>'+(ZOOM_LINK?'Join with this link at your time. No Zoom account is needed.':'The Zoom link is included in your calendar invite.')+'</p><div class="acts">'+(ZOOM_LINK?'<a class="btn btn-sm" href="'+ZOOM_LINK+'" target="_blank" rel="noopener">Join Zoom call</a><button type="button" class="copyb" id="zs-cp">Copy link</button>':'')+'</div></div></div>'+
+     '<div class="zs"><span class="zn">2</span><div><b>Add it to your calendar</b><p>One tap saves the call with its Zoom link and reminds you before it starts. We get the invite too.</p><div class="acts"><a class="btn btn-sm" href="'+g+'" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-sm" href="'+o+'" target="_blank" rel="noopener">Outlook</a><a class="btn-ghost btn-sm" href="'+icsUrl+'" download="Linqore-call-'+ref+'.ics">Apple / other calendar</a></div></div></div>'+
+     '<p class="zs-f">This time is reserved for you and shown as booked to others. Reference '+ref+'.'+(token?' Need to cancel? <button type="button" class="linkb" id="zs-x">Cancel this call</button> (the link is also in your calendar invite).':'')+'</p></div>';
     $('#bk-ok').classList.add('show');$('#bk-ok').scrollIntoView({block:'nearest',behavior:'smooth'});
-    $('#zs-cp').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(title+'\n'+w.you+'\nInvite: '+MAIL+'\n\n'+desc).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy failed'})});
+    if($('#zs-cp'))$('#zs-cp').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(ZOOM_LINK).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy failed'})});
     var mine=selSlot;if(token&&$('#zs-x'))$('#zs-x').addEventListener('click',function(){fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:mine,token:token})}).finally(function(){delete BOOKED[mine];selSlot=null;$('#bk-ok').classList.remove('show');$('#bk-go').hidden=false;loadBooked(render)})});
     });
    });
