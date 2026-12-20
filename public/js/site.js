@@ -117,7 +117,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fab.classLi
 /* video-call booking (Cal.com + Zoom). Paste the Cal.com booking link below to switch it on. */
 var BOOKING_URL='';   // e.g. 'https://cal.com/linqore/consultation'
 /* Your personal Zoom meeting link (Zoom > Profile > Personal Meeting ID > copy invite link). Every booked call uses it. */
-var ZOOM_LINK='https://us05web.zoom.us/j/1234567890?pwd=SAMPLE';
+var ZOOM_LINK='';
 var bookm=$('#bookm'),bframe=$('#bookframe'),bnote=$('#booknote'),bookLast=null;
 function openBook(){
  bookLast=document.activeElement;
