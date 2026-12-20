@@ -1041,3 +1041,14 @@ main .glass:not(.tile),#portfolio .emore{border-radius:22px}
 
 /* tablets: the hero drawing keeps a calm size instead of filling the screen */
 @media(min-width:431px) and (max-width:980px){.rig{width:auto!important;max-width:100%!important;height:clamp(420px,58vh,600px)!important;max-height:none!important}}
+
+/* Explore button: one solid colour on every card, readable on light and dark pictures */
+.tile .xp{background:#132a4a!important;border:1px solid rgba(18,200,255,.45)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#eaf6ff!important;box-shadow:0 6px 16px -6px rgba(0,0,0,.55),0 0 0 3px rgba(10,22,45,.25)!important}
+.tile .xp svg{color:#3fd5ff}
+.tile.hov:hover .xp,.tile.hov:focus-visible .xp{background:linear-gradient(145deg,#3fd5ff,#1e78ff)!important;border-color:transparent!important;color:#06142e!important}
+.tile.hov:hover .xp svg,.tile.hov:focus-visible .xp svg{color:#06142e}
+
+.drawer a.btn,.drawer a.btn:hover{color:#172842!important}
+.drawer a.btn svg{color:currentColor}
+
+.btn.wa.wago{background:linear-gradient(180deg,#25d366,#1aa851)!important;color:#06240f!important;box-shadow:0 8px 22px -10px rgba(37,211,102,.7)!important;border:0}

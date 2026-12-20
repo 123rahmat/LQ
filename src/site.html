@@ -1075,6 +1075,17 @@ main .glass:not(.tile),#portfolio .emore{border-radius:22px}
 
 /* tablets: the hero drawing keeps a calm size instead of filling the screen */
 @media(min-width:431px) and (max-width:980px){.rig{width:auto!important;max-width:100%!important;height:clamp(420px,58vh,600px)!important;max-height:none!important}}
+
+/* Explore button: one solid colour on every card, readable on light and dark pictures */
+.tile .xp{background:#132a4a!important;border:1px solid rgba(18,200,255,.45)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#eaf6ff!important;box-shadow:0 6px 16px -6px rgba(0,0,0,.55),0 0 0 3px rgba(10,22,45,.25)!important}
+.tile .xp svg{color:#3fd5ff}
+.tile.hov:hover .xp,.tile.hov:focus-visible .xp{background:linear-gradient(145deg,#3fd5ff,#1e78ff)!important;border-color:transparent!important;color:#06142e!important}
+.tile.hov:hover .xp svg,.tile.hov:focus-visible .xp svg{color:#06142e}
+
+.drawer a.btn,.drawer a.btn:hover{color:#172842!important}
+.drawer a.btn svg{color:currentColor}
+
+.btn.wa.wago{background:linear-gradient(180deg,#25d366,#1aa851)!important;color:#06240f!important;box-shadow:0 8px 22px -10px rgba(37,211,102,.7)!important;border:0}
 </style>
 </head>
 <body>
@@ -1488,7 +1499,7 @@ main .glass:not(.tile),#portfolio .emore{border-radius:22px}
 <div class="wafab" id="wafab">
  <div class="wacard" id="wacard" role="dialog" aria-label="Chat on WhatsApp">
   <div class="wahead"><span class="waav"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.9 1.2 1.2-3.7-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.8C5.1 9.9 10 5.2 16 5.2s10.9 4.7 10.9 10.6S22 26.3 16 26.3zm6-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></span><div><b>Linqore Engineering</b><small><i></i>Mon–Fri · 9 am – 5 pm PKT</small></div><button type="button" class="wax" aria-label="Close">×</button></div>
-  <p class="wabub">Hi Tell us about your product idea. Pick a topic and we'll start the chat for you.</p>
+  <p class="wabub">Hi! Tell us about your product idea. Pick a topic and we'll start the chat for you.</p>
   <div class="watopics">
    <button type="button" data-topic="a new product idea">New product idea</button>
    <button type="button" data-topic="product design and an enclosure">Product design &amp; CAD</button>
