@@ -712,3 +712,28 @@ footer a,footer li{font-size:clamp(14px,.22vw + 13.2px,16px)}
 body:has(.srail) footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(max-width:600px){body:has(.srail) footer{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 @media(min-width:1361px){.srail a{font-size:13px;padding:5px 14px 5px 5px}.srail i{width:30px;height:30px}.srail svg{width:16px;height:16px}}
+
+/* one arrow style everywhere: crisp chevron in a round chip, centred, smooth turn */
+.dd>button{gap:7px}
+.dd>button .chev{width:15px;height:15px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.dd:hover>button .chev,.dd:focus-within>button .chev{transform:rotate(180deg)}
+.faq summary::after,.svcd .notes summary::after{content:"";flex:none;width:32px;height:32px;border:0!important;border-radius:50%;background:rgba(18,200,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233fd5ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:inset 0 0 0 1px rgba(18,200,255,.28);transform:none!important;transition:transform .4s cubic-bezier(.22,1,.36,1),background-color .25s,box-shadow .25s}
+.faq[open] summary::after,.svcd .notes[open] summary::after{transform:rotate(180deg)!important;background-color:rgba(18,200,255,.18);box-shadow:inset 0 0 0 1px rgba(18,200,255,.55)}
+.faq summary:hover::after,.svcd .notes summary:hover::after{background-color:rgba(18,200,255,.16)}
+.faq summary{align-items:center}
+/* drop-downs open and close smoothly where the browser supports it */
+:root{interpolate-size:allow-keywords}
+.faq::details-content,.notes::details-content{block-size:0;overflow:hidden;transition:block-size .4s cubic-bezier(.22,1,.36,1),content-visibility .4s allow-discrete}
+.faq[open]::details-content,.notes[open]::details-content{block-size:auto}
+@media(prefers-reduced-motion:reduce){.faq::details-content,.notes::details-content{transition:none}}
+/* Services menu: a small pointer, and an arrow that slides in on each option */
+.dd-m .glass{position:relative;box-shadow:0 24px 60px -20px rgba(0,0,0,.75)}
+.dd-m .glass::before{content:"";position:absolute;top:-7px;left:44px;width:12px;height:12px;transform:rotate(45deg);background:inherit;border-left:1px solid rgba(18,200,255,.3);border-top:1px solid rgba(18,200,255,.3);border-radius:3px 0 0 0}
+.dd-m a{position:relative;padding-right:40px}
+.dd-m a::after{content:"";position:absolute;right:14px;top:50%;width:16px;height:16px;margin-top:-8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233fd5ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat;opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .25s}
+.dd-m a:hover::after,.dd-m a:focus-visible::after{opacity:1;transform:none}
+/* form drop-downs: the same chevron, with room around it */
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233fd5ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important;background-size:16px!important;padding-right:46px!important;cursor:pointer}
+select::-ms-expand{display:none}
+
+select option{background:#0f2249;color:#eaf2ff}
