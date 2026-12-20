@@ -306,7 +306,7 @@ home_work = section('portfolio', 'Our work', 'Products and boards we have design
 home_work = home_work.replace('  </div>\n </div>\n</section>\n', (
     '   <a class="glass hov tile emore rv-in" href="/services#product">'
     '<span class="ec" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-    '<b>Explore more</b><small>All projects</small></a>\n'
+    '<b>Explore more</b></a>\n'
     '  </div>\n </div>\n</section>\n'), 1)
 
 # 5 who we are: how we engage

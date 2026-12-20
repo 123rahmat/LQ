@@ -606,29 +606,14 @@ footer{background:linear-gradient(180deg,transparent,rgba(12,26,52,.22) 160px)!i
  .bookframe iframe{height:min(calc(70vh / var(--z)),680px)}
 }
 
-/* home: narrow "Explore more" card at the end of the work row */
-#portfolio .tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr)) 128px}
-#portfolio .emore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;text-decoration:none;color:#fff;padding:18px 10px}
-#portfolio .emore .ec{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#06142e;background:linear-gradient(145deg,#3fd5ff,#1e78ff);box-shadow:0 10px 28px -8px rgba(30,140,255,.7);transition:transform .3s}
-#portfolio .emore .ec svg{width:22px;height:22px}
-#portfolio .emore b{font:700 15px/1.25 var(--disp)}
-#portfolio .emore small{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7fdcff}
-#portfolio .emore:hover .ec{transform:translateX(4px)}
-@media(max-width:1100px){
- #portfolio .tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr)) 78px}
- #portfolio .emore{grid-column:3;grid-row:1/3;padding:14px 4px;gap:16px}
- #portfolio .emore b,#portfolio .emore small{writing-mode:vertical-rl;transform:rotate(180deg)}
- #portfolio .emore b{font-size:15px;letter-spacing:.02em}
- #portfolio .emore .ec{width:44px;height:44px}
-}
-@media(max-width:560px){
- #portfolio .tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr)) 50px;gap:10px}
- #portfolio .emore{padding:12px 2px;gap:12px;border-radius:16px}
- #portfolio .emore .ec{width:34px;height:34px}
- #portfolio .emore .ec svg{width:17px;height:17px}
- #portfolio .emore b{font-size:13px}
- #portfolio .emore small{font-size:9px}
-}
+/* home: "Explore more" card under the work row */
+#portfolio .emore{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;min-height:76px;padding:16px 24px;text-align:center;text-decoration:none;color:#fff;border-radius:20px}
+#portfolio .emore .ec{order:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#06142e;background:linear-gradient(145deg,#3fd5ff,#1e78ff);box-shadow:0 10px 28px -8px rgba(30,140,255,.7);transition:transform .3s}
+#portfolio .emore .ec svg{width:19px;height:19px}
+#portfolio .emore b{font:700 clamp(16px,1.4vw,18px)/1.25 var(--disp);letter-spacing:.01em}
+#portfolio .emore:hover .ec{transform:translateX(5px)}
+@media(max-width:560px){#portfolio .emore{min-height:64px;border-radius:16px}#portfolio .emore .ec{width:36px;height:36px}}
+
 
 /* services: side menu to jump between the three services */
 .srail{position:fixed;z-index:40;display:flex;gap:4px;padding:5px;border-radius:18px;background:rgba(10,22,52,.78);border:1px solid rgba(170,190,225,.18);box-shadow:0 18px 44px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
@@ -1029,5 +1014,20 @@ main #values.sec,main #process.sec+#faq.sec{padding-top:clamp(36px,4.5vw,64px)!i
 #process .ft::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#12c8ff,#1e90ff) center/100% no-repeat;-webkit-mask:none;box-shadow:0 0 0 3px rgba(18,200,255,.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306213f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3L17 9'/%3E%3C/svg%3E"),linear-gradient(135deg,#12c8ff,#1e90ff)}
 #faq .faq,#faq details{transition:border-color .25s,background .25s,box-shadow .25s}
 @media(max-width:640px){#about .story::before{top:22px;bottom:22px}}
-#process .tile.over .media.ico .cap{text-align:left;align-items:flex-start}
+.tile.over .media.ico .cap{text-align:left;align-items:flex-start}
 #process .tile.over .media.ico .cap .ft{text-align:left}
+
+/* calmer section rhythm everywhere */
+main section.sec{padding-top:clamp(52px,3.4vw + 34px,88px)!important;padding-bottom:clamp(52px,3.4vw + 34px,88px)!important}
+main .phero+section.sec{padding-top:clamp(8px,2vw,24px)!important}
+main #about.sec{padding-bottom:clamp(36px,4.5vw,64px)!important}
+main #values.sec,main #process.sec+#faq.sec{padding-top:clamp(36px,4.5vw,64px)!important}
+#contact.sec{padding-top:clamp(8px,2vw,24px)!important}
+#portfolio .emore{margin-top:2px;background:linear-gradient(160deg,rgba(18,200,255,.10),rgba(30,120,255,.04));border-color:rgba(18,200,255,.22)}
+#portfolio .emore:hover{border-color:rgba(18,200,255,.5)}
+
+/* floating WhatsApp: bottom left on every page */
+.wafab{left:20px;right:auto!important;align-items:flex-start}
+.wacard{transform-origin:bottom left}
+.wabtn{transform-origin:bottom left}
+@media(max-width:600px){.wafab{left:14px}}
