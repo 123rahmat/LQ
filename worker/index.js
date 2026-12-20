@@ -65,10 +65,11 @@ export class Slots extends DurableObject {
     }
     if (url.pathname === '/api/cancel') {
       const k = clip(b.token, 64);
-      const r = this.sql.exec('SELECT t FROM bookings WHERE t = ? AND token = ?', t, k).toArray()[0];
+      const r = this.sql.exec('SELECT t, email FROM bookings WHERE t = ? AND token = ?', t, k).toArray()[0];
       if (!r) return json({ ok: true, found: false });
       this.sql.exec('DELETE FROM bookings WHERE t = ? AND token = ?', t, k);
-      return json({ ok: true, found: true });
+      const pk = new Date(r.t).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) + ' (Islamabad, PKT)';
+      return json({ ok: true, found: true, email: r.email, pk });
     }
     return json({ error: 'not found' }, 404);
   }

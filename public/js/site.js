@@ -118,6 +118,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fab.classLi
 var BOOKING_URL='';   // e.g. 'https://cal.com/linqore/consultation'
 /* Your personal Zoom meeting link (Zoom > Profile > Personal Meeting ID > copy invite link). Every booked call uses it. */
 var ZOOM_LINK='';
+/* Booking emails: one to the owner, one (auto-reply) to the client, sent through FormSubmit.
+   The very first time, FormSubmit emails the owner an "Activate" button: click it once. */
+window.lqMail=function(fields){try{return fetch('https://formsubmit.co/ajax/rahmat.uetm.edu@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({_template:'table',_captcha:'false'},fields))}).catch(function(){})}catch(e){}};
 var bookm=$('#bookm'),bframe=$('#bookframe'),bnote=$('#booknote'),bookLast=null;
 function openBook(){
  bookLast=document.activeElement;
@@ -208,10 +211,12 @@ function openBook(){
     var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Linqore//Booking//EN','METHOD:REQUEST','BEGIN:VEVENT','UID:'+ref+'@linqore','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(selSlot),'DTEND:'+z(end),'SUMMARY:'+title.replace(/[,;]/g,' '),'DESCRIPTION:'+desc.replace(/\\/g,'\\\\').replace(/[,;]/g,' ').replace(/\n/g,'\\n'),'LOCATION:'+(ZOOM_LINK||'Zoom').replace(/[,;]/g,' '),(ZOOM_LINK?'URL:'+ZOOM_LINK:'X-LQ:1'),'ATTENDEE;CN=Linqore;RSVP=TRUE:mailto:'+MAIL,'ATTENDEE;CN='+nm.replace(/[,;:]/g,' ')+':mailto:'+ce,'END:VEVENT','END:VCALENDAR'].join('\r\n');
     var icsUrl='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
     $('#bk-go').hidden=true;
+    lqMail({_subject:'Zoom call booked: '+nm+' – '+w.pk,'Status':'BOOKED','Islamabad time':w.pk,'Client time':w.you,'Zoom link':ZOOM_LINK||'(set ZOOM_LINK on the website)','Name':nm,'email':ce,'Topic':tp,'To discuss':msg||'-','Reference':ref,'Cancel link':cancelUrl||'-',
+     _autoresponse:'Hello '+nm+',\n\nYour Zoom call with Linqore is booked.\n\nYour time: '+w.you+'\nIslamabad time: '+w.pk+'\n\n'+(ZOOM_LINK?'Join the Zoom call at that time with this link:\n'+ZOOM_LINK:'Your Zoom link follows from Linqore.')+'\n\nNeed to cancel? One click, any time:\n'+(cancelUrl||'')+'\n\nReference: '+ref+'\n\nLinqore Engineering\n+92 341 2010948 (WhatsApp)'});
     $('#bk-ok').innerHTML='<div class="zsteps"><p class="zs-h"><span><b>Your call is booked:</b> '+esc(w.you)+'</span></p>'+
      '<div class="zs"><span class="zn">1</span><div><b>Your Zoom link</b><p>'+(ZOOM_LINK?'Join with this link at your time. No Zoom account is needed.':'The Zoom link is included in your calendar invite.')+'</p><div class="acts">'+(ZOOM_LINK?'<a class="btn btn-sm" href="'+ZOOM_LINK+'" target="_blank" rel="noopener">Join Zoom call</a><button type="button" class="copyb" id="zs-cp">Copy link</button>':'')+'</div></div></div>'+
      '<div class="zs"><span class="zn">2</span><div><b>Add it to your calendar</b><p>One tap saves the call with its Zoom link and reminds you before it starts. We get the invite too.</p><div class="acts"><a class="btn btn-sm" href="'+g+'" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-sm" href="'+o+'" target="_blank" rel="noopener">Outlook</a><a class="btn-ghost btn-sm" href="'+icsUrl+'" download="Linqore-call-'+ref+'.ics">Apple / other calendar</a></div></div></div>'+
-     '<p class="zs-f">This time is reserved for you and shown as booked to others. Reference '+ref+'.'+(token?' Need to cancel? <button type="button" class="linkb" id="zs-x">Cancel this call</button> (the link is also in your calendar invite).':'')+'</p></div>';
+     '<p class="zs-f">A confirmation with the Zoom link is on its way to '+esc(ce)+', and we get one too. Reference '+ref+'.'+(token?' Need to cancel? <button type="button" class="linkb" id="zs-x">Cancel this call</button> (the link is also in your calendar invite).':'')+'</p></div>';
     $('#bk-ok').classList.add('show');$('#bk-ok').scrollIntoView({block:'nearest',behavior:'smooth'});
     if($('#zs-cp'))$('#zs-cp').addEventListener('click',function(){var b=this;navigator.clipboard.writeText(ZOOM_LINK).then(function(){b.textContent='Copied ✓'},function(){b.textContent='Copy failed'})});
     var mine=selSlot;if(token&&$('#zs-x'))$('#zs-x').addEventListener('click',function(){fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:mine,token:token})}).finally(function(){delete BOOKED[mine];selSlot=null;$('#bk-ok').classList.remove('show');$('#bk-go').hidden=false;loadBooked(render)})});
@@ -397,6 +402,7 @@ var t=0;addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(funct
   box.querySelector('#cxgo').addEventListener('click',function(){var b=this;b.disabled=true;b.textContent='Cancelling…';
    fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:+t,token:k})}).then(function(r){return r.json()}).catch(function(){return null}).then(function(r){
     if(!r){b.disabled=false;b.textContent='Try again';return}
-    box.innerHTML='<p class="lead"><b>Your call is cancelled.</b> Please also delete the event in your calendar, so your calendar tells us too. Want another time?</p><div class="acts"><button type="button" class="btn" data-book>Book a new time</button></div>'})})});
+    if(r.found&&r.email)lqMail({_subject:'Zoom call cancelled: '+d.name+' – '+r.pk,'Status':'CANCELLED','Islamabad time':r.pk,'Name':d.name,'email':r.email,'Note':'The client cancelled. The time is free again on the website.',_autoresponse:'Hello '+d.name+',\n\nYour Zoom call with Linqore ('+r.pk+') is cancelled.\nYou can book a new time any time: '+location.origin+'/contact\n\nLinqore Engineering'});
+    box.innerHTML='<p class="lead"><b>Your call is cancelled.</b> We have both been emailed, and the time is free again. Want another time?</p><div class="acts"><button type="button" class="btn" data-book>Book a new time</button></div>'})})});
  m.addEventListener('click',function(e){if(e.target.closest('[data-book]')){close()}});
 })();
